@@ -3,7 +3,7 @@ function toWet(){const c=cur();if(c.fx)return true;let i=layers.findIndex(l=>l.f
   if(i>=0){act=i;refreshL();return true}if(layers.length>=capMax(W,H)){msg('Llegaste al máximo de capas');return false}
   struct(()=>{const L=newLayer('Agua');L.id=nid++;L.fx='agua';L.dn=1;L.from=c.id;layers.splice(act+1,0,L);act++});msg('Capa Agua: lo que agregues aquí se une');return true}
 /* ---------- herramientas y paneles ---------- */
-const TL=[['move','Transformar','move'],['wand','Varita','wand'],['lasso','Lazo','lasso'],['fx','Filtro','fxc'],['brush','Pincel','brush'],['eraser','Borrador','eraser'],['smudge','Difuminar','smudge'],['blur','Desenfoque','blur'],['warp','Licuar','warp'],['fill','Relleno','fill'],['under','Bajo la línea','under'],['vec','Vector','vec'],['text','Texto','text'],['glo','Globo','glo'],['panel','Viñetas','panel'],['lin','Líneas','burst'],['pick','Cuentagotas','pick'],['ref','Referencia','img'],['anim','Animación','film'],['menu','Lienzo','canvas'],['hand','Mano','hand']];
+const TL=[['move','Transformar','move'],['wand','Varita','wand'],['lasso','Lazo','lasso'],['fx','Filtro','fxc'],['brush','Pincel','brush'],['eraser','Borrador','eraser'],['smudge','Difuminar','smudge'],['blur','Desenfoque','blur'],['warp','Licuar','warp'],['fill','Relleno','fill'],['under','Bajo la línea','under'],['vec','Vector','vec'],['text','Texto','text'],['glo','Globo','glo'],['panel','Viñetas','panel'],['lin','Líneas','burst'],['pick','Cuentagotas','pick'],['ref','Referencia','img'],['anim','Animación','film'],['d3','Hacer 3D','d3'],['menu','Lienzo','canvas'],['hand','Mano','hand']];
 const MIXT={smudge:'Difuminar',blur:'Desenfocar',warp:'Empujar'};
 /* el grosor llega más lejos al licuar, donde se trabaja con zonas grandes */
 const mxS=()=>tool==='mix'&&WARP.has(B[mi].md)?(SW?800:2000):1000;
@@ -33,7 +33,7 @@ let biK='';function brIcon(){const b=tool==='vec'&&VE?VE.st.b:tool==='fill'||too
   g.fillStyle='#cfcfd4';for(let y=0;y<6;y++)for(let x=y&1;x<6;x+=2)g.fillRect(x*14,y*14,14,14);const D=cl(16+Math.log2(Math.max(1,z))*7.4,12,80),c0='#161618';g.save();g.translate(42,36);
   if(b.bri){g.fillStyle=c0;g.rotate(b.rot?0:b.a||0);if(b.co)g.drawImage(blot(b.bk,0,144),-D/2,-D/2,D,D);for(const q of briOf(b.sh,b.bri))disc(g,q[0]*D/2,q[1]*D/2,Math.max(.6,D/2*b.lw*q[3]))}else if(b.k)g.drawImage(tipDraw(b.k,0,c0,96),-D/2,-D/2,D,D);else if(b.md)(g.rotate(b.a||0),g.drawImage(tipDraw(b.mk||'soft',0,c0,96),-D/2,-D/2,D,D));else{g.fillStyle=c0;b.t==='nib'?(g.rotate(b.a),g.fillRect(-D/2,-D*.09,D,D*.18)):disc(g,0,0,D/2*.8)}g.restore();nx(z<100?(+z).toFixed(1):''+Math.round(z))}
 function setTool(t,m){
-  if(t==='menu'){show('pMenu');return}if(t==='under')return ulStart();if(t==='anim'){if(AN.on)show('pAnim');else{anSet(true);msg('Cada capa es un cuadro. Agrega con “+ Cuadro”')}return}if(t==='ref'){RF.show(!RF.on);return}if(t==='fx'){show('pFilt');return}if(t==='lin'){edEnd(true);if(TX)txEnd(true);if(F)endF(false);if(T)endT(true);veEnd();linOpen();return}
+  if(t==='menu'){show('pMenu');return}if(t==='d3'){d3Open();return}if(t==='under')return ulStart();if(t==='anim'){if(AN.on)show('pAnim');else{anSet(true);msg('Cada capa es un cuadro. Agrega con “+ Cuadro”')}return}if(t==='ref'){RF.show(!RF.on);return}if(t==='fx'){show('pFilt');return}if(t==='lin'){edEnd(true);if(TX)txEnd(true);if(F)endF(false);if(T)endT(true);veEnd();linOpen();return}
   if(t==='wand'){t='lasso';m='wand'}else if(t==='lasso'&&!m&&so.mode==='wand')m='free';if(m&&t==='lasso')so.mode=m;
   if(TX)txEnd(true);edEnd(true);if(t==='warp'&&tool==='mix'&&B[mi].c===11)t='mix';const q=MIXT[t];if(q){mi=B.findIndex(b=>b.n===q);t='mix'}
   if(F)endF(false);if(t==='move'&&T)return;if(T)endT(true);if(t!=='vec')veEnd();if(t!=='lasso')lasMv=false;if(/brush|eraser|mix|fill/.test(tool))prevTool=tool;tool=t;
@@ -196,7 +196,7 @@ pMenu(){
 };
 let setB=null,lockV=false,shN=5;
 /* lo que la persona decidió no ver */
-const hidU=new Set(),HU=[['f1','Deshacer y rehacer'],['pSel','Selección'],['pStab','Estabilizador'],['pShape','Formas'],['pRule','Reglas'],['pMat','Materiales'],['sr3','Barra de tamaño del patrón'],['pst','Tira de patrones'],['rail','Mis 8 pinceles'],['efb','Botón de efecto editable'],['pgr','Páginas del proyecto']];let autoH=false;
+const hidU=new Set(),HU=[['f1','Deshacer y rehacer'],['pSel','Selección'],['pStab','Estabilizador'],['pShape','Formas'],['pRule','Reglas'],['pMat','Materiales'],['sr3','Barra de tamaño del patrón'],['pst','Tira de patrones'],['rail','Mis 8 pinceles'],['efb','Botón de efecto editable'],['pgr','Páginas del proyecto'],['b3d','Botón 3D']];let autoH=false;
 const hidB=()=>{for(const[k]of HU)document.body.classList.toggle('h-'+k,hidU.has(k));document.body.classList.toggle('autoh',autoH);tlBar();rail();pager()};
 const viewB=()=>{document.body.classList.toggle('nosl',!barS);if(!touched)fit()};
 function addBrush(b){let n=b.n.replace(/ \d+$/,''),i=2;while(B.some(x=>x.n===n+' '+i))i++;const x={...b,n:n+' '+i,cu:b.cu||b.n,dv:b.dv?{...b.dv}:undefined,def:[...b.def]};B.push(x);keep();setB=x;bTab=1;show('pSet');msg('Copia guardada en Mis pinceles')}
