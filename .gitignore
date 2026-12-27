@@ -1,0 +1,5 @@
+*.jks
+*.keystore
+clave.txt
+build/
+assets/

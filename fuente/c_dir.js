@@ -1,0 +1,33 @@
+/* ---------- carpetas de capas ----------
+ dirs = [{id,n,v}] y cada capa guarda en L.dir a cuál pertenece. Sus capas siempre quedan juntas */
+IC.fold2='M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM12 10.500v5M9.500 13h5';
+let dirA=null,grpT=null;
+const dirL=id=>layers.filter(L=>L.dir===id),dirSet=(id,o)=>dirs=dirs.map(d=>d.id===id?{...d,...o}:d);
+function dirFix(){if(!dirs.length)return;const ids=new Set(dirs.map(d=>d.id)),a=cur();for(const L of layers)if(L.dir&&!ids.has(L.dir))L.dir=null;for(let i=1;i<layers.length-1;i++)if(!layers[i].dir&&layers[i-1].dir&&layers[i-1].dir===layers[i+1].dir)layers[i].dir=layers[i-1].dir;
+  for(const d of dirs){const m=dirL(d.id);if(!m.length)continue;const f=layers.indexOf(m[0]),l=layers.indexOf(m[m.length-1]);if(l-f+1!==m.length){const r=layers.filter(L=>L.dir!==d.id);r.splice(layers.slice(0,f).length,0,...m);layers=r}}
+  dirs=dirs.filter(d=>layers.some(L=>L.dir===d.id));act=Math.max(0,layers.indexOf(a))}
+function dirNew(){const L=cur();if(L.dir)return msg('Esta capa ya está en una carpeta');let n=1;while(dirs.some(d=>d.n==='Carpeta '+n))n++;const id=newId();struct(()=>{dirs=[...dirs,{id,n:'Carpeta '+n}];L.dir=id});dirA=id;refreshL();msg('Arrastra otras capas a la carpeta')}
+function dirEye(id){const m=dirL(id),on=m.some(L=>L.vis);struct(()=>{const v=(dirs.find(d=>d.id===id)||{}).v;if(on){dirSet(id,{v:m.filter(L=>L.vis).map(L=>L.u)});m.forEach(L=>L.vis=false)}else{const k=v&&m.some(L=>v.includes(L.u));m.forEach(L=>L.vis=k?v.includes(L.u):true)}})}
+/* mueve la carpeta completa: queda arriba o abajo de donde se suelte */
+function dirMove(id,T_){const m=dirL(id),a=cur(),up_=T_&&layers.indexOf(T_)>layers.indexOf(m[0]);struct(()=>{const r=layers.filter(L=>L.dir!==id);let i=0;if(T_){const g=T_.dir?r.filter(L=>L.dir===T_.dir):[T_];i=up_?r.indexOf(g[g.length-1])+1:r.indexOf(g[0])}r.splice(i,0,...m);layers=r;act=layers.indexOf(a)})}
+async function dirDo(k,id){const d=dirs.find(q=>q.id===id),m=dirL(id);if(!d)return;if(T)endT(true);if(F)endF(false);veEnd();edEnd(true);
+  if(k==='ren'){const v=await ask({t:'Nombre de la carpeta',val:d.n,ok:'Guardar'});if(v&&v.trim())struct(()=>dirSet(id,{n:v.trim().slice(0,40)}))}
+  else if(k==='mv'){if(m.some(L=>L.hold))return msg('Hay una capa bloqueada en la carpeta');if(!m.some(L=>L.vis))return msg('La carpeta está oculta');if(!m.includes(cur())||!cur().vis)act=layers.indexOf([...m].reverse().find(L=>L.vis));SEL=null;show(null);grpT=id;setTool('move')}
+  else if(k==='out')struct(()=>{m.forEach(L=>L.dir=null);dirs=dirs.filter(q=>q.id!==id)});
+  else if(k==='one'){const V_=m.filter(L=>L.vis);if(!V_.length)return msg('La carpeta está oculta');if(m.some(L=>L.hold))return msg('Hay una capa bloqueada en la carpeta');render();struct(()=>{const n=newLayer(d.n);n.id=nid++;compose(n.s,full(),V_,null,viewOf);const i=layers.indexOf(m[0]);layers=layers.filter(L=>L.dir!==id);layers.splice(i,0,n);act=i});msg('Carpeta unida en una capa')}
+  else if(k==='del'){if(m.some(L=>L.hold))return msg('Hay una capa bloqueada en la carpeta');struct(()=>{const i=layers.indexOf(m[0]);layers=layers.filter(L=>L.dir!==id);if(!layers.length)layers=[newLayer()];act=cl(i-1,0,layers.length-1)});msg('Carpeta borrada, puedes deshacer')}}
+function dirRow(d,ll,rows){const m=dirL(d.id),on=m.some(L=>L.vis),e=el(`<button class="ct_" aria-label="${d.sh?'Abrir':'Cerrar'} ${esc(d.n)}" aria-expanded="${!d.sh}">${ico('next')}</button>${ico('fold')}<button class="nm"><b>${esc(d.n)}</b><small>${m.length===1?'1 capa':m.length+' capas'}</small></button><button data-e aria-label="${on?'Ocultar':'Mostrar'} ${esc(d.n)}">${ico(on?'eye':'off')}</button><button class="hn" aria-label="Arrastrar ${esc(d.n)}">${ico('drag')}</button>`);e.className='ly fd'+(d.sh?'':' op')+(d.sh&&m.includes(cur())?' sel':'');e.dataset.d=d.id;
+  e.querySelector('.ct_').onclick=()=>{d.sh=!d.sh;dirtyDoc=true;show('pLayer')};e.querySelector('.nm').onclick=()=>{dirA=dirA===d.id?null:d.id;show('pLayer')};e.querySelector('[data-e]').onclick=()=>dirEye(d.id);lyDrag(e.querySelector('.hn'),e,ll,r=>{if(r===e)return;if(!r)return dirMove(d.id,null);const T_=r.dataset.d?dirL(r.dataset.d)[0]:layers[+r.dataset.i];if(T_&&T_.dir!==d.id)dirMove(d.id,T_)});ll.append(e);
+  if(dirA===d.id){const s=el(`<div class="seg">${[['mv','Mover junto'],['ren','Renombrar'],['one','Unir en una'],['out','Quitar carpeta'],['del','Borrar todo']].map(([k,t])=>`<button data-v="${k}">${t}</button>`).join('')}</div>`);s.className='fda';s.onclick=v=>{const b=v.target.closest('button');if(b)dirDo(b.dataset.v,d.id)};ll.append(s)}}
+/* arrastrar una fila de la lista de capas; al soltar avisa sobre cuál quedó (o null si fue hasta abajo) */
+function lyDrag(h,d,ll,done){h.onpointerdown=e=>{e.preventDefault();h.setPointerCapture(e.pointerId);d.classList.add('drag');const rows=[...ll.querySelectorAll('[data-i],[data-d]')];let r=d,y=e.clientY,raf=0;
+  const go=()=>{const R=ll.getBoundingClientRect();if(y<R.top+30)ll.scrollTop-=8;else if(y>R.bottom-30)ll.scrollTop+=8;rows.forEach(r=>r.classList.remove('over'));r=rows.find(r=>y<r.getBoundingClientRect().bottom)||null;(r||rows[rows.length-1]).classList.add('over');raf=requestAnimationFrame(go)};
+  h.onpointermove=v=>{y=v.clientY;if(!raf)raf=requestAnimationFrame(go)};h.onpointerup=h.onpointercancel=v=>{cancelAnimationFrame(raf);const mv=raf;h.onpointermove=h.onpointerup=h.onpointercancel=null;if(v.type==='pointerup'&&mv&&r!==d)done(r);else refreshL()}}}
+function lyDrop(l,i,r){const a=cur();struct(()=>{if(!r){layers.splice(i,1);l.dir=null;layers.unshift(l)}else if(r.dataset.d){const id=r.dataset.d;layers.splice(i,1);const m=dirL(id);l.dir=id;layers.splice(m.length?layers.indexOf(m[m.length-1])+1:Math.min(i,layers.length),0,l)}else{const j=+r.dataset.i,t=layers[j];layers.splice(i,1);l.dir=t.dir||null;layers.splice(j,0,l)}act=layers.indexOf(a)})}
+/* varios cambios que se deshacen juntos */
+let MG=null;
+const mkG=l=>({k:'g',l,b:l.reduce((s,e)=>s+(e.b||0),0),free(){this.x=1;for(const e of this.l)e.free&&e.free()},swap(){this.bl=null;for(const e of this.un?this.l:[...this.l].reverse())e.swap();this.un=!this.un}});
+const flatE=e=>e.k==='g'?e.l.flatMap(flatE):[e];
+function multi(f){MG=[];try{f()}finally{const l=MG;MG=null;if(l.length)push(l.length>1?mkG(l):l[0])}}
+/* la carpeta se transforma viéndose como una sola imagen; al terminar, cada capa recibe el mismo cambio */
+function grpEnd(t){const M=mapQ(t.q,t.box);if(!M)return;multi(()=>{for(const L of t.g){if(L.meta&&flatQ(t.q)){metaSet(L,metaX(L.meta,M.m));continue}const x=(d,s)=>{clearS(d);pass('xf',d,bndQ(t.q),{A:s,...M,bx:t.box,D:[W,H],rep:0,fast:false},'over')};x(K.tmp,L.s);let e=null;if(L.em){e=K.em||(K.em=surf(W,H));x(e,L.em)}commit(L,full(),K.tmp,null,e)}})}
