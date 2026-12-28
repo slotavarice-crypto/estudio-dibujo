@@ -1,0 +1,18 @@
+/* ---------- relleno: qué, de dónde salen los bordes y cuánto ---------- */
+const FMO=[['tap','Tocar'],['loop','Encerrar'],['poly','Lazo'],['line','Bajo la línea']],FRE=[['all','Toda la imagen'],['base','Base'],['cur','Esta capa']];
+const fKind=()=>fo.mode==='grad'?'grad':fo.pat?'pat':'col',fExp=v=>v<0?`${-v} px menos`:v?`${v} px más`:'Justo',fEx=v=>v?(v>0?'+':'−')+Math.abs(v):'Justo';
+/* Color quita el patrón o el degradado; Patrón regresa el último que usaste */
+function fSet(k){if(k==='grad'){if(fo.mode!=='grad')fo.lm=fo.mode;fo.mode='grad'}else{if(fo.mode==='grad')fo.mode=fo.lm&&fo.lm!=='grad'?fo.lm:'tap';if(k==='pat')fo.pat=fo.pat||fo.lp||PATS[0][0];else{if(fo.pat)fo.lp=fo.pat;fo.pat=''}}sliders();ctxBar();keep()}
+const fStep=d=>{fo.exp=cl(fo.exp+d,-40,20);keep();ctxBar();msg('Relleno: '+fExp(fo.exp).toLowerCase())};
+function rowsF(o){const k=fKind(),R=[[['col','Color'],['pat','Patrón'],['grad','Degradado']].map(([v,t])=>o(t,()=>{const again=k===v;fSet(v);if(v==='pat')show('pFill');else if(again&&v==='grad')show('pFill')},k===v))];
+  R[0].push(o('Opciones',()=>show('pFill')));if(k!=='grad'&&/tap|loop/.test(fo.mode))R.push([...FRE.map(([v,t])=>o(v==='cur'?'Esta capa':v==='base'?'Base':'Todo',()=>{if(v==='base'&&fo.ref===v)return show('pFill');fo.ref=v;keep();ctxBar();msg(v==='base'?'Bordes de la capa base: '+fBase().name:v==='cur'?'Bordes solo de esta capa':'Bordes de toda la imagen')},fo.ref===v)),o('− Menos',()=>fStep(-1)),o('+ Más',()=>fStep(1))]);return R}
+function fillPane(){const w=tool==='lasso',k=fKind(),d=pane(w?'Varita':'Relleno'),sec=(t,id,l,v,f)=>{d.append(el(`<h2 class="s">${t}</h2>${seg(id,l,v)}`));onSeg(id,x=>{f(x);show('pFill')})};
+  if(!w){sec('Rellenar con','fk',[['col','Color'],['pat','Patrón'],['grad','Degradado']],k,fSet);
+    if(k==='pat'){const g=el('');g.className='pats';g.style.marginTop='8px';d.append(g);patGrid(g,fo.pat,id=>{fo.pat=id;keep();ctxBar();show('pFill')});slide(d,'Tamaño del patrón',3,40,Math.round(fo.ps*10),v=>fo.ps=v/10,v=>v*10+'%')}
+    if(k==='grad'){sec('Forma','gr',[['lin','Lineal'],['rad','Radial']],fo.gr,v=>{fo.gr=v;keep()});sec('Termina en','gt',[['none','Transparente'],['c','Color anterior']],fo.to==='none'?'none':'c',v=>{fo.to=v==='none'?v:recent.find(c=>c!==col)||'#ffffff';keep()});d.append(el('<p class="why">Arrastra sobre el lienzo: donde empiezas va tu color.</p>'));return}
+    sec('Cómo','fm',FMO,fo.mode,v=>{fo.mode=v;sliders();ctxBar();keep()})}
+  if(w||/tap|loop/.test(fo.mode)){sec('Tomar los bordes de','fr',FRE,fo.ref,v=>{fo.ref=v;keep();ctxBar()});
+    if(fo.ref==='base'){const b=fBase(),s=el(`<label class="row"><span>Cuál es la base</span><select><option value="">Automática${fo.bl?'':' · '+esc(b.name)}</option>${layers.slice().reverse().map(l=>`<option value="${esc(l.u)}">${esc(l.name)}</option>`).join('')}</select></label>`),q=s.querySelector('select');q.value=layers.some(l=>l.u===fo.bl)?fo.bl:'';q.onchange=()=>{fo.bl=q.value;show('pFill')};d.append(s)}}
+  if(w||fo.mode!=='poly'){d.append(el('<h2 class="s">Cuánto</h2>'));slide(d,'Menos / más',-40,20,fo.exp,v=>fo.exp=v,fEx,()=>{keep();ctxBar()})}
+  if(w||/tap|loop/.test(fo.mode)){slide(d,'Tolerancia',0,100,fl.tol,v=>{fl.tol=v;sliders()});slide(d,'Cerrar huecos',0,40,fo.gap,v=>fo.gap=v,v=>v?v+' px':'No');d.append(el('<p class="why">Menos deja un margen antes de la línea; más se mete debajo de ella. Tolerancia baja: solo colores casi iguales. Si el color se escapa, sube “Cerrar huecos”.</p>'))}
+  if(!w){const b=el(`<button class="wide go">Rellenar ${SEL?'la selección':'toda la capa'}</button>`).firstChild;b.onclick=()=>{show(null);fillAll()};d.append(b)}}

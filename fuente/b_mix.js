@@ -44,7 +44,6 @@ function flushS(S,end){const k=S.K;advance(S,end);if(S.mode)ops(S);else drawQ(S,
 /* ---------- trazo en vivo ---------- */
 function begin(q,p){
   const ef=efOn();efLayer.nw=0;const L0=ef?efLayer():okL();if(!L0)return;const efN=efLayer.nw;if(tool==='brush'&&br().fx&&!toWet())return;const L=cur(),b=br();
-  if(tool==='eraser'&&L.lock){msg('La capa está sellada: quita el candado para borrar');return}
   const mode=tool==='mix'?b.md:'';if(mode==='rest'&&!lqOn(L))msg('Restaurar regresa lo que acabas de licuar');const er=tool==='eraser';
   const rg_=!mode&&!L.fx?ulClip(q):null;if(rg_===false)return;
   const N=mkS(b,b.z,er?'#000000':b.cw||(b.lt<0?dusk(col,-b.lt):b.lt?tone(col,b.lt):b.hs?tint(col,Math.floor(Math.random()*5)-2,b.hs):col),{tex:patKey(b,L),op:b.o/100,er,mode,L,a:q,sx:q.x,sy2:q.y,sp2:p,to:null,sel:!!SEL||!!rg_,E:rg_});

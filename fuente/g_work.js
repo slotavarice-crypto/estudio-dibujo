@@ -12,12 +12,12 @@ function wkOut(m,W,H){const a=new Uint8Array(W*H);let x0=W,y0=H,x1=-1,y1=-1;for(
 function wkRegion({d,W,H,x,y,tol,gap,exp}){const s=y*W+x,p=wkSim(d,s,tol,W*H),g=Math.ceil(gap/2);let m;
   if(g){const p2=wkNot(wkDil(wkNot(p),g,W,H));let k=p2[s]?s:-1;for(let r=1;k<0&&r<=g+2;r++)for(let a=-r;a<=r&&k<0;a++)for(let b=-r;b<=r;b++){const X=x+a,Y=y+b;if(X>=0&&Y>=0&&X<W&&Y<H&&p2[Y*W+X]){k=Y*W+X;break}}
     if(k>=0){m=wkDil(wkFlood(p2,[k],W,H),g,W,H);for(let i=0;i<m.length;i++)m[i]&=p[i]}}
-  return wkOut(wkDil(m||wkFlood(p,[s],W,H),exp,W,H),W,H)}
-function wkLoop({d,I,W,H,x,y,tol,gap}){const sim=wkSim(d,y*W+x,tol,W*H),g=Math.ceil(gap/2),free=g?wkNot(wkDil(wkNot(sim),g,W,H)):sim.slice(),seeds=[];
+  m=m||wkFlood(p,[s],W,H);/* exp negativo = rellenar menos: deja ese margen antes de la línea */return wkOut(exp<0?wkNot(wkDil(wkNot(m),-exp,W,H)):wkDil(m,exp,W,H),W,H)}
+function wkLoop({d,I,W,H,x,y,tol,gap,exp=2}){const sim=wkSim(d,y*W+x,tol,W*H),g=Math.ceil(gap/2),free=g?wkNot(wkDil(wkNot(sim),g,W,H)):sim.slice(),seeds=[];
   for(let i=0;i<I.length;i++){I[i]=I[i]>127?1:0}
   for(let i=0;i<I.length;i++){free[i]&=I[i];if(free[i]&&(i%W===0||i%W===W-1||i<W||i>=W*(H-1)||!I[i-1]||!I[i+1]||!I[i-W]||!I[i+W]))seeds.push(i)}
   let out=wkFlood(free,seeds,W,H);if(g)out=wkDil(out,g,W,H);let n=0;const m=new Uint8Array(W*H);for(let i=0;i<m.length;i++)if(I[i]&&!(out[i]&&sim[i])){m[i]=1;n++}
-  return n<12?{box:null}:wkOut(wkNot(wkDil(wkNot(m),1,W,H)),W,H)}
+  if(n<12)return{box:null,no:1};const o=wkNot(wkDil(wkNot(m),exp<0?1-exp:1,W,H));return wkOut(exp>2?wkDil(o,exp-2,W,H):o,W,H)}
 function wkGrow({m,r,W,H}){for(let i=0;i<m.length;i++)m[i]=m[i]>127?1:0;return wkOut(r>0?wkDil(m,r,W,H):wkNot(wkDil(wkNot(m),-r,W,H)),W,H)}
 /* divide el lienzo en zonas. Primero marca el centro de cada espacio más ancho que el hueco permitido, luego crece
  desde lo más abierto hacia lo angosto (así dos zonas se topan justo en el hueco) y al final entra bajo la línea */

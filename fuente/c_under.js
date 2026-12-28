@@ -23,7 +23,7 @@ function ulMask(ids){const m=UL.map,{L,w,h,q}=m,I=new Set(ids);let b=[1e9,1e9,-1
   return{a,box:[x0,y0,x1,y1]}}
 /* un toque rellena una zona; arrastrando se rellenan todas las que toques */
 function ulDown(q){if(!okL(1))return null;const pts=[q];let on=true;return{move(z){pts.push(z)},up(){if(!on)return;heavy(async()=>{if(UL.key!==ulKey(ulInk())||!UL.map){if(!await ulSync())return}await settle();const L=okL();if(!L)return;const ids=new Set();let p=pts[0];for(const z of pts){const n=Math.max(1,Math.ceil(hyp(z.x-p.x,z.y-p.y)/(UL.map.q*2)));for(let i=0;i<=n;i++){const x=lerp(p.x,z.x,i/n),y=lerp(p.y,z.y,i/n);if(x>=0&&y>=0&&x<W&&y<H&&(pts.length<2||!ulTip({x,y})))ids.add(ulAt({x,y}))}p=z}
-    if(!ids.size)return;const m=ulMask([...ids]);paintMask(L,m.a,m.box)})},cancel(){on=false}}}
+    if(!ids.size)return;let m=ulMask([...ids]);if(fo.exp<0){m=await job('grow',{m:m.a,r:fo.exp,W,H},[m.a.buffer]);await settle();if(!m.box)return noFill();if(!layers.includes(L))return}paintMask(L,m.a,m.box)})},cancel(){on=false}}}
 /* al arrastrar, pasar sobre la línea no cuenta */
 const ulTip=q=>{const m=UL.map,x=cl(q.x/m.q|0,0,m.w-1),y=cl(q.y/m.q|0,0,m.h-1);return m.K[y*m.w+x]};
 /* al empezar un trazo: solo se puede pintar dentro de la zona de donde sale */

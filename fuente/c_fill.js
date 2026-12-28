@@ -1,18 +1,23 @@
 /* ---------- relleno, cuentagotas ---------- */
-const fo={mode:'tap',ref:'all',gap:0,exp:2,gr:'lin',to:'none',pat:'',ps:1};
+/* ref: de dónde salen los bordes: all = toda la imagen, base = la capa base (bl = cuál; vacío = automática), cur = solo la capa actual */
+const fo={mode:'tap',ref:'all',bl:'',gap:0,exp:2,gr:'lin',to:'none',pat:'',ps:1};
 let wait=false;
 const settle=async()=>{while(S)await new Promise(r=>setTimeout(r,16))};
-function refPix(){const L=fo.ref==='all'?null:fo.ref==='cur'?cur():layers.find(l=>l.id===+fo.ref);if(!L)render();return readA(L?L.s:K.C)}
+/* la base: la que elegiste; si no, aquella a la que está recortada la capa, la de abajo o la de arriba que tenga algo dibujado */
+const has=L=>L.vis&&L!==cur()&&!(L.zp&&L.zp.e&&!L.s_);
+function fBase(){const p=layers.find(l=>l.u===fo.bl);if(p)return p;const c=cur().clip&&baseOf(act);return c||layers.slice(0,act).reverse().find(has)||layers.slice(act+1).find(has)||cur()}
+function refPix(){const L=fo.ref==='cur'?cur():fo.ref==='base'?fBase():null;if(!L)render();return readA(L?seen(L):K.C)}
+const noFill=()=>msg('Con ese margen ya no queda nada que rellenar. Toca “Más”');
 /* pinta en la capa lo que marque una máscara (0–255) calculada en el segundo hilo */
 function paintMask(L,a,box,op=fl.o/100){const m=surf(W,H,2);upR(m,a);const r=norm(box,1);clearS(K.st,r);if(fo.pat){const f=patNow();pass('cut',K.st,r,{A:f,E:m});kill(f)}else pass('msk',K.st,r,{M:m,c:rg3(col)});kill(m);paintSt(L,r,op)}
 function paintSt(L,r,op=fl.o/100){cp(K.av,L.s,r);pass('mix',K.av,r,{L:L.s,S:K.st,E:K.sel,op,lk:L.lock,sel:!!SEL});commit(L,r,K.av,null,L.fx&&L.em?emLess(L,r):null);clearS(K.st,r);used()}
 async function heavy(f){if(wait)return;wait=true;const t=setTimeout(()=>msg('Calculando…'),350);try{await f()}catch(_){msg('No se pudo completar')}clearTimeout(t);wait=false}
 const region=async q=>{const x=q.x|0,y=q.y|0;if(q.x<0||q.y<0||x>=W||y>=H)return null;const d=await refPix();return job('region',{d,W,H,x,y,tol:fl.tol,gap:fo.gap,exp:fo.exp},[d.buffer])};
-const bucket=q=>{const L=okL();if(L)heavy(async()=>{const m=await region(q);await settle();if(m&&m.box&&layers.includes(L))paintMask(L,m.a,m.box)})};
+const bucket=q=>{const L=okL();if(L)heavy(async()=>{const m=await region(q);await settle();if(m&&!m.box)return noFill();if(m&&layers.includes(L))paintMask(L,m.a,m.box)})};
 /* contorno → máscara; se rasteriza en un lienzo auxiliar */
 function polyMask(p){const c=mk(W,H),g=c.getContext('2d',{willReadFrequently:true});g.fillStyle='#000';g.beginPath();p.forEach((q,i)=>i?g.lineTo(q.x,q.y):g.moveTo(q.x,q.y));g.closePath();g.fill();
   let b=[1e9,1e9,-1e9,-1e9];for(const q of p)b=[Math.min(b[0],q.x),Math.min(b[1],q.y),Math.max(b[2],q.x),Math.max(b[3],q.y)];const r=norm(b,2),a=new Uint8Array(W*H);if(r.w>0&&r.h>0){const d=g.getImageData(r.x,r.y,r.w,r.h).data;for(let y=0;y<r.h;y++)for(let x=0,o=(r.y+y)*W+r.x,j=y*r.w*4+3;x<r.w;x++,j+=4)a[o+x]=d[j]}return{a,box:[r.x,r.y,r.x+r.w,r.y+r.h]}}
-const fillLoop=p=>{const L=okL();if(!L)return;const q=p.find(q=>q.x>=0&&q.y>=0&&q.x<W&&q.y<H);if(q)heavy(async()=>{const I=polyMask(p).a,d=await refPix(),m=await job('loop',{d,I,W,H,x:q.x|0,y:q.y|0,tol:fl.tol,gap:fo.gap},[d.buffer,I.buffer]);await settle();if(!m.box)return msg('No encontré zonas cerradas ahí');if(layers.includes(L))paintMask(L,m.a,m.box)})};
+const fillLoop=p=>{const L=okL();if(!L)return;const q=p.find(q=>q.x>=0&&q.y>=0&&q.x<W&&q.y<H);if(q)heavy(async()=>{const I=polyMask(p).a,d=await refPix(),m=await job('loop',{d,I,W,H,x:q.x|0,y:q.y|0,tol:fl.tol,gap:fo.gap,exp:fo.exp},[d.buffer,I.buffer]);await settle();if(!m.box)return m.no?msg('No encontré zonas cerradas ahí'):noFill();if(layers.includes(L))paintMask(L,m.a,m.box)})};
 const patNow=()=>patFull(fo.pat,(PATS.find(p=>p[0]===fo.pat)||PATS[0])[2]*fo.ps,col);
 function fillAll(){const L=okL();if(!L)return;if(fo.pat){const f=patNow();cp(K.st,f,full());kill(f)}else pass('col',K.st,full(),{c:[...rg3(col),1]});paintSt(L,full())}
 function gradDraw(s){const a=s.a,b=s.e,c=rg3(col),t=fo.to==='none'?[0,0,0,0]:[...rg3(fo.to),1];pass('grd',K.st,full(),{a:[a.x,a.y],b:[b.x,b.y],c0:[...c,1],c1:t,rad:fo.gr==='rad'});pass('mix',K.av,full(),{L:s.L.s,S:K.st,E:K.sel,op:s.op,lk:s.L.lock,sel:!!SEL});inv(s.L,full());req(full())}

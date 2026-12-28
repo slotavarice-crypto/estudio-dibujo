@@ -6,17 +6,21 @@ const patName=n=>(PATN.find(p=>p[0]===n)||[0,'Patrón'])[1];
 function patSet(k){const[n,s,z]=patSplit(k);let b=patB_();if(HT[b.tx0]&&b.tex!==n&&!setB){const x=B.find(q=>q.tx0===n&&q.tex===n&&!q.cu);if(x){bi=B.indexOf(x);b=x;setTool('brush');rb=[x.n,...rb.filter(q=>q!==x.n)].slice(0,24)}}
   if(b.tex!==n){setPr(b,'tex',n);setPr(b,'th',HT[n])}setPr(b,'pt',s);setPr(b,'pl',cur().id);patAsk(patKey(b,cur()));keep();sliders()}
 const patCur=()=>{const b=patB_();return HT[b.tex]?patJoin(b.tex,b.pt||0):''},patFav=k=>{const i=patF.indexOf(k);if(i>=0)patF.splice(i,1);else patF.unshift(k);patF=patF.slice(0,150);keep();msg(i>=0?'Quitado de favoritos':'Patrón guardado en favoritos');return i<0};
+/* quitar el patrón: a un pincel normal se le regresa lo suyo; uno que es de patrón se cambia por el último normal que usaste */
+function patOff(){const b=patB_(),d=b.dv||{};if('tex'in d&&!HT[d.tex]){for(const k of['tex','th','pt','tl','pl'])if(k in d){b[k]=d[k]??undefined;delete d[k]}eC.delete(b.n);msg('Patrón quitado de '+b.n)}
+  else{const ok=x=>x&&!HT[x.tex]&&!x.md&&!x.fx,x=rb.map(n=>B.find(q=>q.n===n)).find(ok)||B.find(q=>q.n==='Pluma')||B.find(ok);setB=null;bi=B.indexOf(x);setTool('brush');rb=[x.n,...rb.filter(q=>q!==x.n)].slice(0,24);msg('Sin patrón: ahora usas '+x.n)}
+  keep();show(null);sliders();ctxBar()}
 /* tira de patrones sobre el lienzo */
 let patPg=0;
 function patStrip(){const b=br(),z=1,s=b.pt||0,d=document.createElement('div');d.className='pst';patPg=s/PER|0;patAsk(patKey(b,cur()));
   const fill=()=>{d.innerHTML='';const B1=(t,f,c='')=>{const e=document.createElement('button');e.innerHTML=t;e.className=c;e.onclick=f;d.append(e);return e};
-    B1(ico('grid')+'Patrones',()=>show('pPat'),'tx go');if(patPg)B1('‹<br>Antes',()=>{patPg--;patSet(patJoin(b.tex,patPg*PER+PER-1,z));fill()},'tx');
+    B1(ico('grid')+'Patrones',()=>show('pPat'),'tx go');B1('✕<br>Quitar',patOff,'tx qt').setAttribute('aria-label','Quitar el patrón');if(patPg)B1('‹<br>Antes',()=>{patPg--;patSet(patJoin(b.tex,patPg*PER+PER-1,z));fill()},'tx');
     for(let i=0;i<PER;i++){const q=patPg*PER+i,k=patJoin(b.tex,q,z),e=B1('<canvas width="96" height="96"></canvas>',()=>{patSet(k);for(const x of d.querySelectorAll('.th'))x.classList.toggle('on',x===e)},'th'+(q===(b.pt||0)?' on':''));e.setAttribute('aria-label','Patrón '+(q+1));e.firstChild.dataset.w='1';patPic(k,e.firstChild)}
     B1('Generar<br>más ›',()=>{patPg++;patSet(patJoin(b.tex,patPg*PER,z));fill();d.scrollLeft=0},'tx');
-    const o=d.querySelector('.on');if(o)requestAnimationFrame(()=>{d.scrollLeft=o.offsetLeft-90})};fill();return d}
+    const o=d.querySelector('.on');if(o)requestAnimationFrame(()=>{d.scrollLeft=o.offsetLeft-150})};fill();return d}
 let patTab='var';
 const patIO=(()=>{let io=null;return c=>{io=io||new IntersectionObserver(l=>{for(const e of l)if(e.isIntersecting){io.unobserve(e.target);patPic(e.target.dataset.k,e.target)}},{root:sheet,rootMargin:'160px'});io.observe(c)}})();
-PN.pPat=()=>{const b=patB_(),d=pane('Patrones'),n=HT[b.tex]?b.tex:'zgri',z=1,now=patCur();
+PN.pPat=()=>{const b=patB_(),d=pane('Patrones'),n=HT[b.tex]?b.tex:'zgri',z=1,now=patCur();if(now){const q=el('<button class="wide" style="margin:0 0 8px">✕ Quitar patrón</button>').firstChild;q.onclick=patOff;d.append(q)}
   d.append(el(seg('pq',[['var','Variantes'],['tip','Tipos'],['fav','Favoritos'],['use','Usados']],patTab)));onSeg('pq',v=>{patTab=v;sheet.scrollTop=0;show('pPat')});
   const G=el('');G.className='pgr';d.append(G);
   const tile=(k,name)=>{const e=document.createElement('div');e.className='pti'+(k===now||patTab==='tip'&&patSplit(k)[0]===b.tex?' on':'');e.innerHTML=`<button class="pm1"><canvas width="192" height="192" data-k="${k}"></canvas>${name?`<span>${name}</span>`:''}</button>`+(patTab==='tip'?'':`<button class="ps1${patF.includes(k)?' on':''}" aria-label="Favorito">${ico('star')}</button>`);
