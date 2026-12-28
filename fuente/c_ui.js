@@ -248,7 +248,7 @@ function layerDo(k){
   else if(k==='inv')filt1(7,100);else if(k==='lh')flipL(1);else if(k==='lv')flipL(0);else if(k==='fh')flipDoc(1);else if(k==='fv')flipDoc(0);else if(k==='mv'){show(null);setTool('move')}else if(k==='fx')show('pFilt');
   else if(k==='img')$('file').click();else if(k==='dir')dirNew();else if(k==='dots')show('pMore');
 }
-$('file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const im=await bmp(f);if(T)endT(true);SEL=null;const k=Math.min(1,W/im.width,H/im.height),w=im.width*k,h=im.height*k,c=mk(W,H);c.g.imageSmoothingQuality='high';c.g.drawImage(im,(W-w)/2,(H-h)/2,w,h);struct(()=>{const L=newLayer('Foto');L.id=nid++;up2d(L.s,c);layers.splice(act+1,0,L);act++});show(null);setTool('move')}catch(_){msg('No se pudo abrir esa imagen')}};
+$('file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const im=await bmp(f);if(T)endT(true);SEL=null;const k=Math.min(1,W/im.width,H/im.height),w=im.width*k,h=im.height*k,c=mk(W,H);c.g.imageSmoothingQuality='high';c.g.drawImage(im,(W-w)/2,(H-h)/2,w,h);struct(()=>{const L=newLayer('Foto');L.id=nid++;up2d(L.s,c);layers.splice(act+1,0,L);act++});show(null);setTool('move');if(T){T.foto=true;msg('Un dedo la mueve; dos dedos la agrandan, achican o giran')}}catch(_){msg('No se pudo abrir esa imagen')}};
 $('undo').onclick=undo;$('redo').onclick=redo;
 $('swap').onclick=()=>{show(null);setTool(tool==='brush'?'eraser':'brush')};
 const zen=v=>{show(null);document.body.classList.toggle('zen',v);if(!touched)requestAnimationFrame(fit)};$('full').onclick=()=>zen(true);$('up').onclick=()=>zen(false);

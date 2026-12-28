@@ -83,7 +83,7 @@ function moveT(d,s){
   if(per&&/[ce]/.test(d.k[0])&&!convex(q))return;T.q=q;T.fast=true;mvT()}
 /* dos dedos sobre el objeto; un temblor pequeño no cambia tamaño ni ángulo */
 function pinchT(g,n){if(!g.g0){g.g0=n;g.q0=cpq(T.q);g.a0=T.ang;g.s0=sclT();g.d1=g.r1=null}
-  if(g.d1===null&&Math.abs(Math.log(n.d/g.g0.d))>.05)g.d1=n.d;if(g.r1===null&&Math.abs(angT(n.a-g.g0.a))>.07)g.r1=n.a;const a=g.r1===null?0:angT(n.a-g.r1);T.q=simT(g.q0,g.g0,n,g.d1===null?1:limK(n.d/g.d1,g.s0),a);T.ang=angT(g.a0+a*V.f);T.fast=true;mvT()}
+  if(g.d1===null&&Math.abs(Math.log(n.d/g.g0.d))>.05)g.d1=n.d;if(g.r1===null&&Math.abs(angT(n.a-g.g0.a))>.13)g.r1=n.a;let a=g.r1===null?0:angT(n.a-g.r1);/* casi derecho = derecho */if(a){const t=g.a0+a*V.f,q=Math.round(t/(TAU/4))*TAU/4;if(Math.abs(t-q)<.06)a=(q-g.a0)*V.f}T.q=simT(g.q0,g.g0,n,g.d1===null?1:limK(n.d/g.d1,g.s0),a);T.ang=angT(g.a0+a*V.f);T.fast=true;mvT()}
 function frameT(){const h=handles(),B='#1f8fff',path=()=>{og.beginPath();h.C.forEach((p,i)=>i?og.lineTo(p.x,p.y):og.moveTo(p.x,p.y));og.closePath()};
   path();og.lineWidth=3.5;og.strokeStyle='#ffffffcc';og.stroke();og.lineWidth=1.6;og.strokeStyle=B;og.stroke();
   og.beginPath();og.moveTo(h.ke.x,h.ke.y);og.lineTo(h.k.x,h.k.y);og.stroke();

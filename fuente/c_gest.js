@@ -23,7 +23,7 @@ stage.addEventListener('pointerdown',e=>{
     if(S){if(S.scr>40&&!S.grad){P.delete(e.pointerId);return}cancel()}
     if(tdrag&&tdrag.mv&&tdrag.d<26&&T){T.q=tdrag.q0;T.ang=tdrag.a0;mvT()}
     las=null;tdrag=null;picking=null;pvd=null;
-    if(!G)G={t:performance.now(),max:2,mv:false,obj:!!T&&[...P.values()].some(nearT)};G.max=Math.max(G.max,P.size);G.p=G.o=gs();return}
+    if(!G)G={t:performance.now(),max:2,mv:false,obj:!!T&&(T.foto||[...P.values()].some(nearT))};G.max=Math.max(G.max,P.size);G.p=G.o=gs();G.g0=G.rs=null;return}
   hover=null;lastUp=performance.now();
   if(F||wait||lost)return;
   if(e.button>0||space||tool==='hand'||(onlyPen&&e.pointerType==='touch'&&!T)){G={t:0,max:1,mv:true,p:gs()};return}
@@ -45,6 +45,7 @@ stage.addEventListener('pointermove',e=>{
   if(!P.has(e.pointerId)){if(e.pointerType!=='touch'&&1){hover=s;req()}return}
   P.set(e.pointerId,s);
   if(G){const n=gs(),o=G.p;if(n.n!==o.n){G.p=n;G.g0=null;return}
+    if(G.rs){if(n.n<2&&hyp(n.x-G.rs.x,n.y-G.rs.y)<16||n.n>1&&hyp(n.x-G.rs.x,n.y-G.rs.y)<5&&Math.abs(n.d-G.rs.d)<8){G.p=n;return}G.rs=null;G.g0=null;G.p=n;return}
     if(!G.mv){if(hyp(n.x-G.o.x,n.y-G.o.y)<10&&Math.abs(n.d-G.o.d)<14)return;G.mv=true;G.p=n;return}
     const k=n.d/o.d,da=n.a-o.a;
     if(T&&G.obj)pinchT(G,n);
@@ -72,7 +73,8 @@ function halt(){clearTimeout(lp);clearTimeout(hd);P.clear();if(GX){GX.cancel();G
 function level(){const q=Math.round(V.r/(TAU/4))*TAU/4,d=V.r-q;if(!d||Math.abs(d)>.075)return;const c=[stage.clientWidth/2,stage.clientHeight/2],p=toDoc(...c);V.r=q;const[x,y]=toScr(p.x,p.y);V.x+=c[0]-x;V.y+=c[1]-y;place()}
 function up(e){
   if(!P.has(e.pointerId))return;if(e.type==='pointercancel')return halt();P.delete(e.pointerId);clearTimeout(lp);clearTimeout(hd);lastUp=performance.now();
-  if(G){if(P.size){G.p=gs();return}const g=G;G=null;if(g.mv&&!g.obj)level();if(T&&g.obj&&g.mv)tsave();if(g.max>1&&g.max<4&&!g.mv&&performance.now()-g.t<300)g.max===2?undo():redo();return}
+  /* al levantar un dedo se vuelve a medir desde cero, y el que queda no mueve nada hasta que se arrastre a propósito */
+  if(G){if(P.size){G.p=gs();G.g0=null;G.rs=G.p;return}const g=G;G=null;if(g.mv&&!g.obj)level();if(T&&g.obj&&g.mv)tsave();if(g.max>1&&g.max<4&&!g.mv&&performance.now()-g.t<300)g.max===2?undo():redo();return}
   if(picking){picking=null;used();if(tool==='pick')setTool('brush');req()}
   else if(pvd)pvd=null;
   else if(GX){const g=GX,z=loc(e);GX=null;g.up(toDoc(z.x,z.y),z)}

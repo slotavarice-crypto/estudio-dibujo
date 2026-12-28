@@ -52,8 +52,8 @@ function begin(q,p){
   N.gap=gapOf(N);if(mode)N.gap=mixGap(b,b.z);else N.sy=syms();N.shape=mode?'free':shape;if(ef){N.ef=1;N.efN=efN;N.b0=b}
   if(taper&&!mode&&!(er&&!eb)&&!b.nt&&!b.x&&!b.bs&&N.shape==='free'&&(b.t||b.ps>.25))[N.ts,N.tl]=tapers(b,b.z);
   if(b.nv&&!mode&&N.shape==='free'){N.t0=N.tl;N.tx=N.tl+Math.min(b.z*5+60,300)}
-  N.pz=(lazy||!!b.pz)&&!mode&&N.shape==='free'&&!persp&&!b.ray;if(N.pz){N.pt=0;N.pv=0;if(b.pz&&!er)N.sp2=p=1}
-  const fa=N.pz?0:Math.max(ang,b.fa||0);if(RU&&N.shape==='free'){N.gd=ruProj(q);if(N.gd){q=N.gd.f?N.gd.f(q):q;N.a=q;N.sx=q.x;N.sy2=q.y}}
+  N.pz=(lazy||!!b.pz)&&!mode&&(N.shape!=='free'||!persp)&&!b.ray;if(N.pz){N.pt=0;N.pv=0;if(b.pz&&!er)N.sp2=p=1}
+  const fa=N.pz&&b.pz&&!ang?0:Math.max(ang,b.fa||0);if(RU&&N.shape==='free'){N.gd=ruProj(q);if(N.gd){q=N.gd.f?N.gd.f(q):q;N.a=q;N.sx=q.x;N.sy2=q.y}}
   if(!mode&&!N.gd&&N.shape==='free'){if(persp)N.per=true;else if(fa&&tool==='brush'){N.fac=fa;N.raw=[{...q,p}]}}
   N.whole=!!(N.fac||N.per||N.shape!=='free');clearS(K.st);clearS(K.hd);bodyInit(N);/* en agua el borrador solo recorta: la gota no se vuelve a acomodar */
   if(er&&L.fx){N.wet=true;if(!L.em){L.em=surf(W,H);clearS(L.em)}}cp(K.av,N.wet?L.em:L.s,full());if(mode)mixInit(N);
@@ -78,6 +78,8 @@ function pzRun(S){const l=S.in.splice(0),n=l.length;if(!n)return;const now=perfo
     const dx=q.x-S.sx,dy=q.y-S.sy2,d=hyp(dx,dy),ex=d-R;S.pl=ex>0;const m=ex<=0?0:pzW?ex*(1-Math.exp(-mv/(pzW*3.5))):ex;
     if(S.b.pz)S.pv+=(m*V.s/h-S.pv)*(1-Math.exp(-h/70));if(m<=0)continue;
     let z={x:S.sx+dx/d*m,y:S.sy2+dy/d*m};if(S.gd)z=S.gd.f(z);S.sx=z.x;S.sy2=z.y;const p=S.b.pz&&!S.er?S.pp*(velo?.1+.9*Math.exp(-Math.max(0,S.pv-.04)*velo*.5):1):S.pp;S.sp2+=(p-S.sp2)*(1-Math.exp(-m/(S.sz*.6+5)));
+    if(S.shape!=='free'){/* en las formas la piedra es la esquina que estás jalando */S.e2={x:z.x,y:z.y,p:1};S.stale=true;continue}
+    if(S.fac){/* los de ángulos: la piedra marca el camino y las esquinas se arman igual que siempre */const o=S.raw[S.raw.length-1];if(hyp(z.x-o.x,z.y-o.y)>1.5){S.raw.push({x:z.x,y:z.y,p:S.sp2});S.stale=true}continue}
     S.to={x:z.x,y:z.y,p:S.sp2};const o=S.pts[S.pts.length-1];if(hyp(z.x-o.x,z.y-o.y)>=.9)addPt(S,z.x,z.y,S.sp2)}}
 function pump(s,end){
   if(s.grad){if(s.stale){s.stale=false;gradDraw(s)}return}
