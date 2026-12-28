@@ -38,7 +38,7 @@ stage.addEventListener('pointerdown',e=>{
     else if(m==='grad'){if(okL()){cp(K.av,cur().s,full());S={grad:true,live:true,L:cur(),op:fl.o/100,a:q,e:q,scr:0,ls:s,in:[]}}}
     else{las=[q];las.kind=m}return}
   begin(q,B[bi].vel&&tool==='brush'?velP(.5)*pr(e):pr(e));if(!S)return;S.scr=0;S.lt=e.timeStamp;S.am=0;S.v=.5;S.hx=s;S.ls=s;S.pen=e.pointerType==='pen';S.fp=s;
-  if(tool==='brush'||S.mode==='wet')armPick(e,q,s);
+  if(!S.pz&&(tool==='brush'||S.mode==='wet'))armPick(e,q,s);
 });
 stage.addEventListener('pointermove',e=>{
   const s=loc(e);
@@ -63,7 +63,7 @@ stage.addEventListener('pointermove',e=>{
     for(const v of c.length?c:[e]){const z=loc(v),m=hyp(z.x-S.ls.x,z.y-S.ls.y);S.scr+=m;S.am+=m;S.ls=z;
       const dt=v.timeStamp-S.lt;if(dt>=3){S.v+=(S.am/Math.min(dt,80)-S.v)*(1-Math.exp(-dt/(S.b.in||55)));S.lt=v.timeStamp;S.am=0}
       S.in.push([toDoc(z.x,z.y),S.b.vel?velP(S.v)*(v.pointerType==='pen'?.35+.65*pr(v):1):pr(v)])}
-    if(hold&&free&&!S.snap&&hyp(s.x-S.hx.x,s.y-S.hx.y)>5){S.hx=s;clearTimeout(hd);if(S.scr>60)hd=setTimeout(()=>{if(S&&!S.grad){pump(S);snapShape()}},620)}
+    if(hold&&free&&!S.pz&&!S.snap&&hyp(s.x-S.hx.x,s.y-S.hx.y)>5){S.hx=s;clearTimeout(hd);if(S.scr>60)hd=setTimeout(()=>{if(S&&!S.grad){pump(S);snapShape()}},620)}
     kick()}
 });
 /* El sistema interrumpe el toque al tomar captura, bajar avisos, etc.: eso nunca debe borrar ni deshacer */

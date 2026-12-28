@@ -12,6 +12,7 @@ const setP=n=>{persp=n;pvm=false;RU=null;const y=H*.4;VP=n===1?[{x:W/2,y}]:n===2
 function shapePts(a,b){
   const o=[];
   if(shape==='line')line(a,b,o);
+  else if(shape==='circ'){const r=hyp(b.x-a.x,b.y-a.y),n=Math.max(24,Math.ceil(r*2));for(let i=0;i<=n;i++)o.push({x:a.x+r*Math.cos(TAU*i/n),y:a.y+r*Math.sin(TAU*i/n),p:1})}
   else if(shape==='poly'){const r=hyp(b.x-a.x,b.y-a.y),t=Math.atan2(b.y-a.y,b.x-a.x),v=i=>({x:a.x+r*Math.cos(t+TAU*i/shN),y:a.y+r*Math.sin(t+TAU*i/shN)});for(let i=0;i<shN;i++)line(v(i),v(i+1),o)}
   else if(shape==='rect'){const c={x:b.x,y:a.y},d={x:a.x,y:b.y};line(a,c,o);line(c,b,o);line(b,d,o);line(d,a,o)}
   else{const X=(a.x+b.x)/2,Y=(a.y+b.y)/2,rx=Math.abs(b.x-a.x)/2,ry=Math.abs(b.y-a.y)/2,n=Math.max(16,Math.ceil((rx+ry)));for(let i=0;i<=n;i++)o.push({x:X+rx*Math.cos(TAU*i/n),y:Y+ry*Math.sin(TAU*i/n),p:1})}

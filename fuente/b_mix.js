@@ -52,12 +52,13 @@ function begin(q,p){
   N.gap=gapOf(N);if(mode)N.gap=mixGap(b,b.z);else N.sy=syms();N.shape=mode?'free':shape;if(ef){N.ef=1;N.efN=efN;N.b0=b}
   if(taper&&!mode&&!(er&&!eb)&&!b.nt&&!b.x&&!b.bs&&N.shape==='free'&&(b.t||b.ps>.25))[N.ts,N.tl]=tapers(b,b.z);
   if(b.nv&&!mode&&N.shape==='free'){N.t0=N.tl;N.tx=N.tl+Math.min(b.z*5+60,300)}
-  const fa=Math.max(ang,b.fa||0);if(RU&&N.shape==='free'){N.gd=ruProj(q);if(N.gd){q=N.gd.f?N.gd.f(q):q;N.a=q;N.sx=q.x;N.sy2=q.y}}
+  N.pz=(lazy||!!b.pz)&&!mode&&N.shape==='free'&&!persp&&!b.ray;if(N.pz){N.pt=0;N.pv=0;if(b.pz&&!er)N.sp2=p=1}
+  const fa=N.pz?0:Math.max(ang,b.fa||0);if(RU&&N.shape==='free'){N.gd=ruProj(q);if(N.gd){q=N.gd.f?N.gd.f(q):q;N.a=q;N.sx=q.x;N.sy2=q.y}}
   if(!mode&&!N.gd&&N.shape==='free'){if(persp)N.per=true;else if(fa&&tool==='brush'){N.fac=fa;N.raw=[{...q,p}]}}
   N.whole=!!(N.fac||N.per||N.shape!=='free');clearS(K.st);clearS(K.hd);bodyInit(N);/* en agua el borrador solo recorta: la gota no se vuelve a acomodar */
   if(er&&L.fx){N.wet=true;if(!L.em){L.em=surf(W,H);clearS(L.em)}}cp(K.av,N.wet?L.em:L.s,full());if(mode)mixInit(N);
   /* pinceles de luz y sombra: donde la capa está vacía se mezclan con lo que se ve debajo */
-  if(b.bm&&!er&&!mode&&!L.fx){N.bm=b.bm;K.bd=K.bd||surf(W,H);compose(K.bd,full(),layers.slice(0,act),paper,viewOf);N.bd=K.bd}
+  if(b.bm&&!er&&!mode&&!L.fx){N.bm=b.bm;K.bd=K.bd||surf(W,H);if(memOn())cp(K.bd,memBelow(act),full());else compose(K.bd,full(),layers.slice(0,act),paper,viewOf);N.bd=K.bd}
   if(b.no&&!er&&!mode)N.occ=occOf(L.s,W,H);S=N;addPt(S,q.x,q.y,p);kick();document.body.classList.add('drw');if(HT[b.tex]&&tool==='brush')patUsed(N.tex)}
 function extend(S,q,p){
   if(S.snap)return;S.e2=q;S.str=null;
@@ -66,13 +67,19 @@ function extend(S,q,p){
   const soft=(d)=>S.sp2+=(p-S.sp2)*(1-Math.exp(-d/(S.sz*.9+8)));
   if(S.fac){const l=S.raw[S.raw.length-1],d=hyp(q.x-l.x,q.y-l.y);if(d>1.5){soft(d);S.raw.push({...q,p:S.sp2});S.stale=true}return}
   if(S.gd){if(!S.gd.f&&!S.gd.pick(q))return;q=S.gd.f(q)}
-  /* cuerda: el pincel va detrás del dedo y solo avanza cuando la cuerda se estira */
-  if(lazy&&!S.mode){const R=(8+stab*7)/V.s,dx=q.x-S.sx,dy=q.y-S.sy2,l=hyp(dx,dy);S.str=q;if(l<=R)return;let z={x:q.x-dx/l*R,y:q.y-dy/l*R};if(S.gd)z=S.gd.f(z);soft(hyp(z.x-S.sx,z.y-S.sy2));S.sx=z.x;S.sy2=z.y;const o=S.pts[S.pts.length-1];if(hyp(z.x-o.x,z.y-o.y)>=.9)addPt(S,z.x,z.y,S.sp2);return}
   const k=S.mode||S.b.x?1:1/(1+stab*.7),ox=S.sx,oy=S.sy2;S.sx+=(q.x-S.sx)*k;S.sy2+=(q.y-S.sy2)*k;if(S.gd){const z=S.gd.f({x:S.sx,y:S.sy2});S.sx=z.x;S.sy2=z.y}soft(hyp(S.sx-ox,S.sy2-oy));S.to={x:q.x,y:q.y,p:S.sp2};
   const l=S.pts[S.pts.length-1];if(hyp(S.sx-l.x,S.sy2-l.y)<.9)return;addPt(S,S.sx,S.sy2,S.sp2)}
+/* la piedra: dentro de la zona quieta no se mueve; más allá la cuerda se tensa y la va jalando, despacio si apenas te pasas y más rápido si te alejas.
+   Sigue avanzando aunque el dedo se detenga, hasta que la cuerda afloja, y al soltar se queda donde está */
+function pzRun(S,end){const now=performance.now();if(end&&S.pt&&now-S.pt<40){S.in.length=0;return}const l=S.in.splice(0),n=Math.max(1,l.length),h=cl(now-(S.pt||now-16),0,48)/n,R=pzR/V.s,tau=pzW*22;S.pt=now;
+  for(let i=0;i<n;i++){if(l[i])[S.pq,S.pp]=l[i];if(!S.pq)return;S.str=S.pq;/* el peso también quita el temblor de la mano antes de jalar */const f=S.pf=S.pf||{x:S.a.x,y:S.a.y},g=pzW?1-Math.exp(-h/(pzW*10)):1;f.x+=(S.pq.x-f.x)*g;f.y+=(S.pq.y-f.y)*g;const mv=hyp(S.pq.x-f.x,S.pq.y-f.y)>.4/V.s;let q=f;if(S.gd){if(!S.gd.f&&!S.gd.pick(q))continue;q=S.gd.f(q)}
+    const dx=q.x-S.sx,dy=q.y-S.sy2,d=hyp(dx,dy),ex=d-R,m=ex<=0?0:tau?ex*(1-Math.exp(-h/tau)):ex;S.pl=m>.04/V.s||mv;
+    if(S.b.pz){S.pv+=((h?m*V.s/h:0)-S.pv)*(1-Math.exp(-h/70))}if(m<=0)continue;
+    let z={x:S.sx+dx/d*m,y:S.sy2+dy/d*m};if(S.gd)z=S.gd.f(z);S.sx=z.x;S.sy2=z.y;const p=S.b.pz&&!S.er?S.pp*(velo?.1+.9*Math.exp(-Math.max(0,S.pv-.04)*velo*.5):1):S.pp;S.sp2+=(p-S.sp2)*(1-Math.exp(-m/(S.sz*.6+5)));
+    S.to={x:z.x,y:z.y,p:S.sp2};const o=S.pts[S.pts.length-1];if(hyp(z.x-o.x,z.y-o.y)>=.9)addPt(S,z.x,z.y,S.sp2)}}
 function pump(s,end){
   if(s.grad){if(s.stale){s.stale=false;gradDraw(s)}return}
-  for(const[q,p]of s.in)extend(s,q,p);s.in.length=0;
+  if(s.pz&&!s.snap)pzRun(s,end);for(const[q,p]of s.in)extend(s,q,p);s.in.length=0;
   if(s.stale){s.stale=false;if(!s.snap)setPts(s,s.shape!=='free'?shapePts(s.a,s.e2):facet(s))}
   if(s.b.hold&&!end){const l=s.to||s.pts[s.pts.length-1];s.ops.push([l.x,l.y,l.x,l.y,s.sz,1,0]);grow(s,l.x,l.y,s.sz/2+2)}
   const r=flushS(s,end);if(r){s.wet?emV(s.L,r):inv(s.L,r);req(r)}}

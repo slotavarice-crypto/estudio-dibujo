@@ -38,7 +38,7 @@ async function store(){
     const Ls=[...layers],meta={v:2,W,H,act,nid,paper,layers:Ls.map(desc),dirs,an:AN.on?{fps:AN.fps,on2:AN.on2}:null},v0=HV,PT=[],DL=[],sv=[];d.hk=d.hk||new Set();
     /* capas borradas que un paso guardado todavía puede regresar */
     const G=new Set();for(const h of hist.slice(Math.max(0,hi-HN),hi))for(const e of flatE(h))if(e.s)for(const[L]of e.s.l)if(!Ls.includes(L))G.add(L);const go=[...G].map(desc);
-    for(const L of[...Ls,...G])if(lib.has(L)&&(L.dirty||L.sv!==d.id)){L.dirty=false;PT.push(['ly:'+d.id+':'+L.u,await imgOf('png',L.s)]);if(L.em&&L.em.tex)PT.push(['ly:'+d.id+':'+L.u+':m',await imgOf('png',L.em)]);sv.push(L)}
+    for(const L of[...Ls,...G])if(lib.has(L)&&(L.dirty||L.sv!==d.id)){L.dirty=false;PT.push(['ly:'+d.id+':'+L.u,await imgOf('png',look(L))]);if(L.em&&L.em.tex)PT.push(['ly:'+d.id+':'+L.u+':m',await imgOf('png',L.em)]);sv.push(L)}
     let H_=null;if(HV===v0&&d===doc)H_=await histOut(d,PT);if(HV!==v0||d!==doc)H_=null;
     for(const f of frames)if(!f.k){f.k=newId();await put('fr:'+d.id+':'+f.k,f.b)}meta.fr=frames.map(f=>f.k).filter(Boolean);
     const Go=[...go,...(d.gone||[]).filter(g=>H_&&!go.some(x=>x.u===g.u)&&!Ls.some(x=>x.u===g.u)&&H_.flatMap(flatH).some(h=>h.k==='c'?h.u===g.u:h.l&&h.l.some(x=>x[0]===g.u)))];
@@ -58,9 +58,10 @@ const bmp=b=>new Promise((ok,no)=>{const i=new Image(),u=URL.createObjectURL(b);
 async function openDoc(id,raw){
   if(!raw){if(TX)txEnd(true);edEnd(true);if(T)endT(true);if(F)endF(false);if(S)finish();await save()}
   const d=await get('doc:'+id);if(!d)return false;
-  const bl=await Promise.all(d.layers.map(l=>l.blob||(l.u?get('ly:'+id+':'+l.u):null))),ims=await Promise.all(bl.map(b=>b?bmp(b):null)),ems=await Promise.all(d.layers.map(async l=>{const b=l.em&&await get('ly:'+id+':'+l.u+':m');return b?bmp(b):null})),e=idx.find(i=>i.id===id);
+  const big=d.layers.length>(mem.nb||Math.floor(MPX/(d.W*d.H))),bl=await Promise.all(d.layers.map(l=>l.blob||(l.u?get('ly:'+id+':'+l.u):null))),ims=big?bl.map(()=>null):await Promise.all(bl.map(b=>b?bmp(b):null)),ems=await Promise.all(d.layers.map(async l=>{const b=l.em&&await get('ly:'+id+':'+l.u+':m');return b?bmp(b):null})),e=idx.find(i=>i.id===id);
+  /* con muchas capas se abren de una en una y se guardan comprimidas, para no llenar la memoria */const zs=[];if(big){const s=surf(d.W,d.H);try{for(let i=0;i<bl.length;i++){if(!bl[i]){zs.push(E0);continue}if(i%8===7)msg(`Abriendo… ${i+1} de ${bl.length} capas`);const im=await bmp(bl[i]);clearS(s);up2d(s,im);zs.push(await memZip(s))}}finally{kill(s)}}
   setup(d.W,d.H);nid=d.nid;paper=d.paper;frames=d.v===2?(d.fr||[]).map(k=>({k})):(d.frames||[]).map(b=>({b}));doc={id,name:e?e.name:'Dibujo',lk:new Set(),fk:d.fr||[],hk:new Set((d.hist||[]).flatMap(flatH).filter(h=>h.k==='c').map(h=>h.id)),gone:d.gone||[],old:[]};
-  layers=d.layers.map((l,i)=>{const L=newLayer('x'),old=!l.u;for(const k of LK)if(l[k]!==undefined)L[k]=l[k];if(!old){L.u=l.u;L.sv=id;L.dirty=false;doc.lk.add(l.u)}if(ims[i])up2d(L.s,ims[i]);if(ems[i]){L.em=surf(W,H);clearS(L.em);up2d(L.em,ems[i])}return L});dirs=d.dirs||[];if(d.an){AN.on=true;AN.fps=d.an.fps||8;AN.on2=d.an.on2!==false}act=cl(d.act,0,layers.length-1);
+  layers=d.layers.map((l,i)=>{const L=newLayer('x'),old=!l.u;for(const k of LK)if(l[k]!==undefined)L[k]=l[k];if(!old){L.u=l.u;L.sv=id;L.dirty=false;doc.lk.add(l.u)}if(zs[i])L.zp=zs[i];if(ims[i])up2d(L.s,ims[i]);if(ems[i]){L.em=surf(W,H);clearS(L.em);up2d(L.em,ems[i])}return L});dirs=d.dirs||[];if(d.an){AN.on=true;AN.fps=d.an.fps||8;AN.on2=d.an.on2!==false}act=cl(d.act,0,layers.length-1);
   dirtyDoc=!(e&&e.thumb)||d.v!==2;put('last',id).catch(()=>0);ready();for(const g of doc.gone)doc.lk.add(g.u);if((d.hist||[]).length)histIn(doc,{H:d.hist,G:d.gone||[]});return true;
 }
 function newDoc(w,h,bg,keepIt){

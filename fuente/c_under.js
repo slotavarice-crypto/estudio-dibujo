@@ -11,7 +11,7 @@ function ulSync(){if(UL.busy)return UL.busy;return UL.busy=(async()=>{try{
   await settle();let l=ulInk(),k=ulKey(l);if(l.length&&UL.map&&UL.key===k)return true;const d=doc;
   if(l.length){const m=await ulMap(l);if(d!==doc)return false;if(m.n>30&&k===ulKey(ulInk())){UL.map=m;UL.key=k;return true}if(m.n>30)return false}
   const L=cur();if(!L.vis){msg('La capa está oculta');return false}const m=await ulMap([L]);if(d!==doc||L!==cur()||S)return false;if(m.n<=30){msg('Primero dibuja la línea en esta capa o en una de arriba');return false}
-  const i=act,D=layers[i-1];if(D&&D.vis&&!D.hold&&!D.meta&&!D.fx&&/^Color/.test(D.name)){act--;refreshL()}else{if(layers.length>=capMax(W,H)){msg('Llegaste al máximo de capas');return false}struct(()=>{const n=newLayer('Color');n.id=nid++;layers.splice(i,0,n);act=i});msg('El color va en la capa “Color”, debajo de tu línea')}
+  const i=act,D=layers[i-1];if(D&&D.vis&&!D.hold&&!D.meta&&!D.fx&&/^Color/.test(D.name)){act--;refreshL()}else{struct(()=>{const n=newLayer('Color');n.id=nid++;layers.splice(i,0,n);act=i});msg('El color va en la capa “Color”, debajo de tu línea')}
   UL.map=m;UL.key=ulKey(ulInk());return true}catch(_){return false}finally{UL.busy=null}})()}
 const ulLater=()=>{clearTimeout(UL.t);if(ulOn())UL.t=setTimeout(()=>{if(ulOn()&&!S&&!T)ulSync()},500)};
 const ulAt=q=>{const m=UL.map,x=cl(q.x/m.q|0,0,m.w-1),y=cl(q.y/m.q|0,0,m.h-1);return m.L[y*m.w+x]};

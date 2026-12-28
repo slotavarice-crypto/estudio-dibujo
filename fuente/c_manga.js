@@ -2,7 +2,7 @@
  ED = sesión abierta: L capa, m datos, old lo que había antes. Mientras está abierta se ve en vivo y al cerrar se guarda un solo paso */
 let ED=null,edR=0;
 const EDP={glo:'pGlo',lin:'pLin'},EDN={glo:'Globo',lin:'Líneas de acción'},edPaint={glo:m=>gloDraw(m),lin:m=>linDraw(m)};
-function edOpen(k,L,m0,pane_=1){if(ED)edEnd(true);if(!L&&layers.length>=capMax(W,H)){msg('Llegaste al máximo de capas');return false}if(k==='glo')fonts();
+function edOpen(k,L,m0,pane_=1){if(ED)edEnd(true);if(k==='glo')fonts();
   if(L){act=layers.indexOf(L);ED={k,L,old:snapR(L.s,full()),m:{...L.meta}}}
   else{const n=newLayer(EDN[k]),f=layers.findIndex(l=>l.meta&&l.meta.k==='frm');n.id=nid++;/* los globos van sobre las viñetas; las líneas, debajo */
     let at=k==='glo'?Math.max(act+1,f+1):f>=0&&act>=f?f:act+1;if(k==='lin')while(at>0&&layers[at-1].meta&&/glo|txt/.test(layers[at-1].meta.k))at--;ED={k,L:n,isNew:1,m:m0,back:act,sel:!!SEL&&k==='lin'};layers.splice(at,0,n);act=at}

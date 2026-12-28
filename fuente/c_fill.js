@@ -29,7 +29,7 @@ function selSet(a){if(!a.some(v=>v>9)){SEL=null;ctxBar();req();return}SEL={a};up
 const wand=q=>heavy(async()=>{const m=await region(q);await settle();if(m&&m.box)selAdd(m.a)});
 function invSel(){selSet(SEL.a.map(v=>255-v))}
 const selLayer=()=>heavy(async()=>{const d=await readA(cur().s),a=new Uint8Array(W*H);for(let i=0;i<a.length;i++)a[i]=d[i*4+3];selSet(a)});
-function copySel(){if(layers.length>=capMax(W,H))return msg('Llegaste al máximo de capas');const L=cur();render();struct(()=>{const n=newLayer();pass('cut',n.s,full(),{A:seen(L),E:K.sel});layers.splice(act+1,0,n);act++});SEL=null;ctxBar();msg('Copiado a una capa nueva')}
+function copySel(){const L=cur();render();struct(()=>{const n=newLayer();pass('cut',n.s,full(),{A:seen(L),E:K.sel});layers.splice(act+1,0,n);act++});SEL=null;ctxBar();msg('Copiado a una capa nueva')}
 function flipL(h){const L=okL(1);if(!L)return;if(L.meta)return metaSet(L,metaX(L.meta,h?[-1,0,0,1,W,0]:[1,0,0,-1,0,H]));let e=null;if(L.em){e=K.em||(K.em=surf(W,H));pass('flp',e,full(),{A:L.em,D:[W,H],h})}pass('flp',K.tmp,full(),{A:L.s,D:[W,H],h});commit(L,full(),K.tmp,null,e)}
 function clearSel(){const L=okL(1);if(!L)return;if(L.fx&&SEL){if(!L.em){L.em=surf(W,H);clearS(L.em)}pass('msk',K.st,full(),{M:K.sel,c:[0,0,0]});pass('mix',K.tmp,full(),{L:L.em,S:K.st,op:1});clearS(K.st);return commit(L,full(),null,null,K.tmp)}if(SEL)pass('cut',K.tmp,full(),{A:L.s,E:K.sel,iv:1});else clearS(K.tmp);commit(L,full(),K.tmp,null,L.em&&!SEL?K.tmp:null)}
 

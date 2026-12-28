@@ -36,16 +36,28 @@ function wkZones({d,W,H,q,r}){const w=Math.ceil(W/q),h=Math.ceil(H/q),N=w*h,K=ne
   while(a<b){const i=stk[a++],l=L[i];nb(i,j=>{if(L[j]<0){L[j]=l;stk[b++]=j}})}
   if(!id){L.fill(0);id=1}const B=new Int32Array(id*4);for(let i=0;i<id;i++){B[i*4]=w;B[i*4+1]=h;B[i*4+2]=-1;B[i*4+3]=-1}for(let y=0,i=0;y<h;y++)for(let x=0;x<w;x++,i++){const o=L[i]*4;if(x<B[o])B[o]=x;if(y<B[o+1])B[o+1]=y;if(x>B[o+2])B[o+2]=x;if(y>B[o+3])B[o+3]=y}
   return{L,B,K,w,h,q,n:n*q}}
+/* comprime una capa sin perder nada, por cuadros de 64: vacío, liso, de pocos colores o tal cual. Casi todo lo dibujado con un color ocupa de 4 a 50 veces menos */
+function wkZip({a,w,h}){const T=64,tw=Math.ceil(w/T),t=new Uint8Array(tw*Math.ceil(h/T)),u=new Uint32Array(a.buffer,a.byteOffset,w*h),hk=new Uint32Array(1024),hv=new Int16Array(1024).fill(-1),pal=new Uint32Array(256),sl=new Uint16Array(256),ix=new Uint8Array(T*T);let d=new Uint8Array(1<<16),o=0,e=1;
+  for(let y=0,k=0;y<h;y+=T)for(let x=0;x<w;x+=T,k++){const C=Math.min(T,w-x),R=Math.min(T,h-y);let n=0,j=0,l=0,li=-1,raw=false;
+    for(let r=0;r<R&&!raw;r++)for(let c=0,p=(y+r)*w+x;c<C;c++,p++){const v=u[p];if(li<0||v!==l){let q=Math.imul(v,0x9E3779B1)>>>22;while(hv[q]>=0&&hk[q]!==v)q=q+1&1023;if(hv[q]<0){if(n>255){raw=true;break}hk[q]=v;hv[q]=n;sl[n]=q;pal[n++]=v}l=v;li=hv[q]}ix[j++]=li}
+    for(let i=0;i<n;i++)hv[sl[i]]=-1;
+    if(o+R*C*4+1100>d.length){const q=new Uint8Array(d.length*2+R*C*4);q.set(d);d=q}
+    const p4=v=>{d[o++]=v;d[o++]=v>>>8;d[o++]=v>>>16;d[o++]=v>>>24};
+    if(raw){t[k]=4;for(let r=0;r<R;r++){d.set(a.subarray(((y+r)*w+x)*4,((y+r)*w+x+C)*4),o);o+=C*4}}
+    else if(n===1){if(pal[0]){t[k]=1;p4(pal[0])}}
+    else{t[k]=n>16?3:2;d[o++]=n-1;for(let i=0;i<n;i++)p4(pal[i]);if(n>16){d.set(ix.subarray(0,j),o);o+=j}else for(let r=0,q=0;r<R;r++)for(let c=0;c<C;c+=2){d[o++]=ix[q]|(c+1<C?ix[q+1]<<4:0);q+=c+1<C?2:1}}
+    if(t[k])e=0}
+  return e?{e:1}:{t,d:d.slice(0,o),w,h}}
 function wkUn(a){for(let i=0;i<a.length;i+=4){const v=a[i+3];if(v&&v<255){const k=255/v;a[i]=Math.min(255,a[i]*k+.5);a[i+1]=Math.min(255,a[i+1]*k+.5);a[i+2]=Math.min(255,a[i+2]*k+.5)}}return new Uint8ClampedArray(a.buffer,a.byteOffset,a.length)}
 async function wkImg({a,bm,w,h,q},t){const c=new OffscreenCanvas(w,h),g=c.getContext('2d');if(bm){g.drawImage(bm,0,0);bm.close()}else g.putImageData(new ImageData(wkUn(a),w,h),0,0);return c.convertToBlob({type:t,quality:q})}
 let wk=null,wkN=0;const wkP=new Map();
 const patGen=(()=>{let g;return(...a)=>(g=g||patLib())(...a)})();
-try{if(typeof OffscreenCanvas==='undefined')throw 0;const u=URL.createObjectURL(new Blob(['const PG=('+patLib+')();\n'+[wkDil,wkNot,wkSim,wkFlood,wkOut,wkRegion,wkLoop,wkGrow,wkZones,wkUn,wkImg].map(f=>f.toString()).join('\n')+`
-onmessage=async e=>{const{id,k,v}=e.data;try{const r=k==='region'?wkRegion(v):k==='loop'?wkLoop(v):k==='grow'?wkGrow(v):k==='zones'?wkZones(v):k==='pat'?PG(v.k,v.s,v.st,v.m):await wkImg(v,k==='jpg'?'image/jpeg':'image/png');postMessage({id,r},k==='pat'?[r.buffer]:r.L?[r.L.buffer,r.B.buffer,r.K.buffer]:r.a?[r.a.buffer]:[])}catch(x){postMessage({id,x:String(x)})}}`],{type:'text/javascript'}));
+try{if(typeof OffscreenCanvas==='undefined')throw 0;const u=URL.createObjectURL(new Blob(['const PG=('+patLib+')();\n'+[wkDil,wkNot,wkSim,wkFlood,wkOut,wkRegion,wkLoop,wkGrow,wkZones,wkZip,wkUn,wkImg].map(f=>f.toString()).join('\n')+`
+onmessage=async e=>{const{id,k,v}=e.data;try{const r=k==='region'?wkRegion(v):k==='loop'?wkLoop(v):k==='grow'?wkGrow(v):k==='zones'?wkZones(v):k==='zip'?wkZip(v):k==='pat'?PG(v.k,v.s,v.st,v.m):await wkImg(v,k==='jpg'?'image/jpeg':'image/png');postMessage({id,r},k==='pat'?[r.buffer]:k==='zip'?r.e?[]:[r.t.buffer,r.d.buffer]:r.L?[r.L.buffer,r.B.buffer,r.K.buffer]:r.a?[r.a.buffer]:[])}catch(x){postMessage({id,x:String(x)})}}`],{type:'text/javascript'}));
   wk=new Worker(u);wk.onmessage=e=>{const{id,r,x}=e.data,p=wkP.get(id);wkP.delete(id);if(p)x?p[1](Error(x)):p[0](r)};wk.onerror=e=>{e.preventDefault&&e.preventDefault();wk=null;for(const p of wkP.values())p[1](Error('hilo'));wkP.clear()}}catch(_){wk=null}
 /* si el navegador no permite el segundo hilo, se hace aquí mismo */
 function job(k,v,tr=[]){if(wk)return new Promise((ok,no)=>{wkP.set(++wkN,[ok,no]);wk.postMessage({id:wkN,k,v},tr)});
-  if(k==='region')return Promise.resolve(wkRegion(v));if(k==='loop')return Promise.resolve(wkLoop(v));if(k==='grow')return Promise.resolve(wkGrow(v));if(k==='zones')return Promise.resolve(wkZones(v));if(k==='pat')return new Promise(ok=>setTimeout(()=>ok(patGen(v.k,v.s,v.st,v.m)),20));const c=mk(v.w,v.h);c.g.putImageData(new ImageData(wkUn(v.a),v.w,v.h),0,0);return new Promise(r=>c.toBlob(r,k==='jpg'?'image/jpeg':'image/png',v.q))}
+  if(k==='region')return Promise.resolve(wkRegion(v));if(k==='loop')return Promise.resolve(wkLoop(v));if(k==='grow')return Promise.resolve(wkGrow(v));if(k==='zones')return Promise.resolve(wkZones(v));if(k==='zip')return Promise.resolve(wkZip(v));if(k==='pat')return new Promise(ok=>setTimeout(()=>ok(patGen(v.k,v.s,v.st,v.m)),20));const c=mk(v.w,v.h);c.g.putImageData(new ImageData(wkUn(v.a),v.w,v.h),0,0);return new Promise(r=>c.toBlob(r,k==='jpg'?'image/jpeg':'image/png',v.q))}
 /* comprime una superficie sin detener el dibujo: en el motor compatible se manda una foto del lienzo al otro hilo, sin leer píxeles aquí */
 async function imgOf(k,s,q){if(SW&&wk&&window.createImageBitmap){try{const bm=await createImageBitmap(s.cv);return await job(k,{bm,w:s.w,h:s.h,q},[bm])}catch(_){}}const a=await readA(s);return job(k,{a,w:s.w,h:s.h,q},[a.buffer])}
 

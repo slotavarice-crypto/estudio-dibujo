@@ -3,7 +3,7 @@
 let efM=false,efKey='';
 const efB=b=>!!b&&!b.md&&!b.fx&&!b.bm&&(b.c===15||b.c===5||!!b.bs||!!HT[b.tex]),efOn=()=>efM&&tool==='brush'&&!SEL&&efB(br())&&shape==='free',isEf=L=>!!(L.meta&&L.meta.ef);
 /* capa donde cae el efecto: la misma si ya es de efectos, o una nueva */
-function efLayer(){const L=cur();if(!L.vis||L.hold)return okL();if(isEf(L))return L;if(layers.length>=capMax(W,H)){msg('Llegaste al máximo de capas');return null}struct(()=>{const n=newLayer('Efecto');n.id=nid++;n.meta={k:'vec',ef:1,s:[]};layers.splice(act+1,0,n);act++});efLayer.nw=1;return cur()}
+function efLayer(){const L=cur();if(!L.vis||L.hold)return okL();if(isEf(L))return L;struct(()=>{const n=newLayer('Efecto');n.id=nid++;n.meta={k:'vec',ef:1,s:[]};layers.splice(act+1,0,n);act++});efLayer.nw=1;return cur()}
 function efSave(s,r){const p=s.pts.map(q=>({x:q.x,y:q.y,p:q.p}));if(s.to)p.push({...s.to});commit(s.L,r,K.av,{...s.L.meta,s:[...s.L.meta.s,{b:{...s.b0,def:undefined,dv:undefined},z:s.sz,o:s.op*100,c:s.c,sd:s.seed,raw:1,p}]});if(s.efN&&hi>1)hist.splice(hi-2,2,mkG([hist[hi-2],hist[hi-1]])),hi--,ubtn()}
 function efOpen(L,i){if(L!==cur()){act=layers.indexOf(L);refreshL()}if(T)endT(true);veOpen(L,i??L.meta.s.length-1);show('pEfx')}
 /* girar y agrandar: el trazo crece en su propio espacio y luego se gira completo, así cada dibujo gira con él */

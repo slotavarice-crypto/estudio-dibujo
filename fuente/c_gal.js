@@ -24,7 +24,6 @@ function ask({t,p,val,ok}){return new Promise(res=>{
   const m=$('modal');m.innerHTML=`<form><h2>${esc(t)}</h2>${p?`<p>${esc(p)}</p>`:''}${val!=null?`<input type="text" id="mv" maxlength="60" style="margin-top:10px" value="${esc(val)}">`:''}<div class="bt"><button type="button" id="mn">Cancelar</button><button class="go">${ok}</button></div></form>`;m.hidden=false;
   const end=v=>{m.hidden=true;m.innerHTML='';res(v)};m.querySelector('form').onsubmit=e=>{e.preventDefault();end(val!=null?$('mv').value:true)};$('mn').onclick=()=>end(null);if(val!=null)$('mv').select()})}
 const SZ=[['Vertical',1080,1440],['Horizontal',1440,1080],['Cuadrado',1200,1200],['Historia',1080,1920],['Página manga',1240,1754],['Portada',1920,1080],['Perfil',800,800],['Tira',800,2400],['Detalle alto',2000,2600]];
-const capMax=(w,h)=>cl(Math.floor(32e6/(w*h)),3,AN.on?60:20);
 function canvasForm(mode,then){
   const m=$('modal'),rs=mode==='resize';let bg='#ffffff',how='keep';
   m.innerHTML=`<form><h2>${rs?'Cambiar tamaño del lienzo':'Nuevo lienzo'}</h2><div class="sz">${SZ.map(([n,w,h],i)=>{const k=40/Math.max(w,h);return`<button type="button" data-v="${i}"><span class="bx"><i style="width:${w*k}px;height:${h*k}px"></i></span>${n}<small>${w}×${h}</small></button>`}).join('')}</div>
@@ -32,7 +31,7 @@ function canvasForm(mode,then){
   ${rs?seg('mo',[['keep','Mantener tamaño del dibujo'],['fit','Escalar el dibujo']],how)+'<p>Se centra en el nuevo espacio. No se puede deshacer.</p>':'<h2 class="s">Fondo</h2>'+seg('mo',[['#ffffff','Blanco'],['#f4ead6','Papel'],['#1c1c22','Oscuro'],['','Transparente']],bg)}
   <div class="bt"><button type="button" id="mn">Cancelar</button><button class="go">${rs?'Cambiar':'Crear'}</button></div></form>`;m.hidden=false;
   const wh=()=>[cl(Math.round(+$('cw').value)||0,0,9999),cl(Math.round(+$('ch').value)||0,0,9999)],good=([w,h])=>w>=64&&h>=64&&w<=3000&&h<=3000&&w*h<=9e6;
-  const upd=()=>{const a=wh();$('cn').textContent=good(a)?`Hasta ${capMax(...a)} capas con este tamaño.`:'Cada lado va de 64 a 3000 px, con máximo 9 millones de píxeles en total.';m.querySelector('.go').disabled=!good(a);m.querySelectorAll('.sz button').forEach((b,i)=>b.className=SZ[i][1]===a[0]&&SZ[i][2]===a[1]?'on':'')};
+  const upd=()=>{const a=wh();$('cn').textContent=good(a)?'Capas sin límite en cualquier tamaño.':'Cada lado va de 64 a 3000 px, con máximo 9 millones de píxeles en total.';m.querySelector('.go').disabled=!good(a);m.querySelectorAll('.sz button').forEach((b,i)=>b.className=SZ[i][1]===a[0]&&SZ[i][2]===a[1]?'on':'')};
   m.querySelector('.sz').onclick=e=>{const b=e.target.closest('button');if(b){$('cw').value=SZ[b.dataset.v][1];$('ch').value=SZ[b.dataset.v][2];upd()}};$('cw').oninput=$('ch').oninput=upd;upd();
   onSeg('mo',v=>{if(rs)how=v;else bg=v;for(const b of $('mo').children)b.className=b.dataset.v===v?'on':''});
   const end=()=>{m.hidden=true;m.innerHTML=''};$('mn').onclick=()=>{end();bkClean()};

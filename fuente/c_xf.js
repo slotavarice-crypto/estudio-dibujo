@@ -103,7 +103,7 @@ function blob(d,x,y){const c=4,w=Math.ceil(W/c),h=Math.ceil(H/c),g=new Uint8Arra
   const e=(X,Y)=>{for(let j=Math.max(0,Y-1);j<=Math.min(h-1,Y+1);j++)for(let i=Math.max(0,X-1);i<=Math.min(w-1,X+1);i++)if(m[j*w+i]===1)return true;return false},a=new Uint8Array(W*H);
   for(let Y=0;Y<h;Y++)for(let X=0;X<w;X++){const k=Y*w+X;if(m[k]===3&&!(g[k]===1&&e(X,Y)))continue;for(let j=Y*c;j<Math.min(H,Y*c+c);j++)a.fill(255,j*W+X*c,j*W+Math.min(W,X*c+c))}return a}
 const grabAt=(q,id)=>heavy(async()=>{const R=Math.max(3,16/V.s),r=norm([q.x-R,q.y-R,q.x+R,q.y+R],0);let t=null;
-  if(r.w>0&&r.h>0)for(const L of[cur(),...layers.filter(l=>l!==cur()).reverse()]){if(!L.vis||L.hold)continue;const d=read(L.s,r);let m=R*R;for(let y=0;y<r.h;y++)for(let x=0;x<r.w;x++)if(d[(y*r.w+x)*4+3]>20){const e=(r.x+x-q.x)**2+(r.y+y-q.y)**2;if(e<m){m=e;t={L,x:r.x+x,y:r.y+y}}}if(t)break}
+  if(r.w>0&&r.h>0)for(const L of[cur(),...layers.filter(l=>l!==cur()).reverse()]){if(!L.vis||L.hold)continue;const d=read(look(L),r);let m=R*R;for(let y=0;y<r.h;y++)for(let x=0;x<r.w;x++)if(d[(y*r.w+x)*4+3]>20){const e=(r.x+x-q.x)**2+(r.y+y-q.y)**2;if(e<m){m=e;t={L,x:r.x+x,y:r.y+y}}}if(t)break}
   if(!t)return msg('Ahí no hay nada dibujado');const d=await readA(t.L.s);if(T||tool!=='move')return;if(t.L!==cur()){act=layers.indexOf(t.L);refreshL();msg('Agarraste algo de “'+t.L.name+'”')}
   const a=blob(d,t.x,t.y);SEL={a};upR(K.sel,a);if(!beginT(1)){SEL=null;return}T.auto=true;const p=P.get(id);if(p&&P.size===1){tdrag=startT(p);tdrag.k='m'}});
 const rowGrab=o=>[o('Toda la capa',()=>setGrab('all'),grab==='all'&&!SEL),o('Tocar un dibujo',()=>setGrab('obj'),grab==='obj'),o('Con lazo',()=>setGrab('lasso'),!!SEL&&!(T&&T.auto))];

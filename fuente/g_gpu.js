@@ -180,6 +180,8 @@ function liquidTo(k,dst,src,r,dn,vo=6){if(SW)return sw.liquid(k,dst,src,r,dn,vo)
 const BI={'source-over':0,lighter:-1,multiply:1,screen:2,overlay:3,darken:4,lighten:5,'color-dodge':6,'color-burn':7,'hard-light':8,'soft-light':9,difference:10,hue:11,saturation:12,color:13,luminosity:14};
 function compose(d,r,list,pap,view,tmp=K.tmp){
   pass('col',d,r,{c:pap?[...rg3(pap),1]:null});let b=null;
-  for(const L of list){const c=L.clip&&b;if(!L.clip)b=L;if(!L.vis||(c&&!c.vis))continue;const m=BI[L.blend]||0,v={A:view(L),B:c?view(c,1):null,op:L.op*(c?c.op:1),cl:!!c,m};
-    if(m<=0)pass('lay',d,r,v,m?'add':'over');else{cp(tmp,d,r);v.C=tmp;pass('bld',d,r,v)}}}
+  for(const L of list){const c=L.clip&&b;if(!L.clip)b=L;drawL(d,r,L,c,view,tmp)}}
+/* una capa sobre d; c = la capa que la recorta */
+function drawL(d,r,L,c,view,tmp=K.tmp){if(!L.vis||(c&&!c.vis)||(L.zp&&L.zp.e&&!L.s_))return;const m=BI[L.blend]||0,v={A:view(L),B:c?view(c,1):null,op:L.op*(c?c.op:1),cl:!!c,m};
+  if(m<=0)pass('lay',d,r,v,m?'add':'over');else{cp(tmp,d,r);v.C=tmp;pass('bld',d,r,v)}}
 
