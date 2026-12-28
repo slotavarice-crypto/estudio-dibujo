@@ -18,7 +18,8 @@ class Actualizar {
     final SharedPreferences s;
     final File web;
     int incluida = 0;
-    volatile boolean ocupado = false;
+    volatile boolean ocupado = false, amano = false;
+    volatile int corriendo = 0;   // la versión que está en pantalla
 
     Actualizar(Principal p) {
         this.p = p;
@@ -41,30 +42,38 @@ class Actualizar {
     InputStream pagina() throws IOException { return web.exists() ? new FileInputStream(web) : p.getAssets().open("index.html"); }
 
     /** La página avisa que arrancó bien. */
-    void listo() { s.edit().putInt("intentos", 0).apply(); }
+    void listo(int v) { corriendo = v; s.edit().putInt("intentos", 0).apply(); }
 
     int actual() { return web.exists() ? s.getInt("v", 0) : incluida; }
 
-    void buscar() {
+    /** mano = la persona tocó “Buscar actualización”: siempre se le contesta algo. */
+    void buscar(boolean mano) {
+        if (mano) amano = true;
         if (ocupado) return;
         ocupado = true;
         new Thread(new Runnable() { @Override public void run() {
-            try { revisar(); } catch (Exception e) { /* sin internet o repositorio vacío: se queda la que hay */ } finally { ocupado = false; }
+            String r = "sin";   // sin internet o repositorio vacío: se queda la que hay
+            try { r = revisar(); } catch (Exception e) { } finally { ocupado = false; }
+            boolean m = amano; amano = false;
+            /* aunque ya se hubiera bajado antes, si la pantalla sigue con la vieja se vuelve a avisar */
+            if (corriendo > 0 && actual() > corriendo) p.avisar(actual());
+            else if (m) p.contestar(r);
         }}).start();
     }
 
-    private void revisar() throws Exception {
+    private String revisar() throws Exception {
         JSONObject j = new JSONObject(new String(bajar(BASE + "version.json?t=" + System.currentTimeMillis() / 60000, 4096), "UTF-8"));
         int v = j.getInt("v");
-        if (v <= actual() || v == s.getInt("mala", 0)) return;
+        if (v <= actual() || (v == s.getInt("mala", 0) && !amano)) return "igual";
         byte[] d = bajar(BASE + "index.html?v=" + v, MAX);
-        if (d.length != j.getInt("tam") || !huella(d).equals(j.getString("sha256"))) return;
+        if (d.length != j.getInt("tam") || !huella(d).equals(j.getString("sha256"))) return "luego";
         File t = new File(p.getFilesDir(), "nueva.tmp");
         FileOutputStream o = new FileOutputStream(t);
         try { o.write(d); o.getFD().sync(); } finally { o.close(); }
-        if (!t.renameTo(web)) { t.delete(); return; }
-        s.edit().putInt("v", v).putInt("intentos", 0).commit();
+        if (!t.renameTo(web)) { t.delete(); return "luego"; }
+        s.edit().putInt("v", v).putInt("intentos", 0).putInt("mala", 0).commit();
         p.avisar(v);
+        return "lista";
     }
 
     static String huella(byte[] d) throws Exception {

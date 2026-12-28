@@ -115,6 +115,13 @@ public class Principal extends Activity {
         elegir = null;
     }
 
+    /** Responde a “Buscar actualización”. */
+    void contestar(final String r) {
+        runOnUiThread(new Runnable() { @Override public void run() {
+            if (web != null) web.evaluateJavascript("window.updR&&updR('" + r + "')", null);
+        }});
+    }
+
     /** Avisa a la página que ya se bajó una versión nueva. */
     void avisar(final int v) {
         runOnUiThread(new Runnable() { @Override public void run() {
@@ -126,7 +133,7 @@ public class Principal extends Activity {
         super.onResume();
         web.onResume();
         long t = System.currentTimeMillis();
-        if (t - revisado > 10 * 60 * 1000L) { revisado = t; act.buscar(); }
+        if (t - revisado > 60 * 1000L) { revisado = t; act.buscar(false); }
     }
     @Override protected void onPause() { super.onPause(); web.onPause(); }
     @Override protected void onDestroy() { if (web != null) web.destroy(); super.onDestroy(); }

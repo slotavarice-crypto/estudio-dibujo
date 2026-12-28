@@ -192,7 +192,7 @@ pMenu(){
   const d=pane('Lienzo'),b=(t,f,c='')=>{const e=document.createElement('button');e.className='wide '+c;e.textContent=t;e.onclick=()=>{show(null);f()};d.append(e)};d.append(el(`<p class="why" style="margin-top:0">${esc(doc.name)} · ${W}×${H}</p>`));
   {const e=document.createElement('button');e.className='wide go';e.textContent='Guardar o descargar';e.onclick=()=>show('pSave');d.append(e)}const g=el(grid4('cv',[['size','Tamaño','canvas'],['rot','Girar 90°','cw'],['h','Voltear ↔','flh'],['v','Voltear ↕','flv']],''));g.style.marginTop='10px';d.append(g);onSeg('cv',v=>{show(null);({size:()=>canvasForm('resize'),rot:rotDoc,h:()=>flipDoc(1),v:()=>flipDoc(0)})[v]()});
   d.append(el('<p class="why">Cambiar el tamaño, girar o recortar el lienzo no se puede deshacer; voltearlo sí. Dos dedos: mover, girar y acercar. Toque con dos: deshacer; con tres: rehacer.</p>'));
-  const en=el(`<p class="why" style="user-select:text;-webkit-user-select:text">Versión ${VER} · Motor gráfico: ${SW?'compatible':'GPU'}${ENG.why?' · '+esc(ENG.why):''}</p>`);d.append(en);if(SW)b('Reintentar con la GPU',async()=>{await save();try{localStorage.setItem('estudio-gl',0)}catch(_){}location.reload()})}
+  if(NB)b('Buscar actualización',()=>buscaUpd());const en=el(`<p class="why" style="user-select:text;-webkit-user-select:text">Versión ${VER} · Motor gráfico: ${SW?'compatible':'GPU'}${ENG.why?' · '+esc(ENG.why):''}</p>`);d.append(en);if(SW)b('Reintentar con la GPU',async()=>{await save();try{localStorage.setItem('estudio-gl',0)}catch(_){}location.reload()})}
 };
 let setB=null,lockV=false,shN=5;
 /* lo que la persona decidió no ver */

@@ -74,5 +74,8 @@ class Puente {
         try { if (a.u != null) p.getContentResolver().delete(a.u, null, null); else a.f.delete(); } catch (Exception e) { }
     }
 
-    @JavascriptInterface public void listo(int v) { p.act.listo(); }
+    @JavascriptInterface public void listo(int v) { p.act.listo(v); }
+    /** La versión más nueva que ya está en el teléfono. */
+    @JavascriptInterface public int actual() { return p.act.actual(); }
+    @JavascriptInterface public void buscar() { p.act.buscar(true); }
 }
