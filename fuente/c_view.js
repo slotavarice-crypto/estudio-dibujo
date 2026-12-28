@@ -22,7 +22,7 @@ function overlay(){
   if(RU)drawGuide();
   if(grid){const n=Math.min(W,H)/6;og.save();og.lineWidth=1;og.strokeStyle='#1f8fff';og.globalAlpha=.4;og.beginPath();for(let x=W/2%n;x<W;x+=n){og.moveTo(...toScr(x,0));og.lineTo(...toScr(x,H))}for(let y=H/2%n;y<H;y+=n){og.moveTo(...toScr(0,y));og.lineTo(...toScr(W,y))}og.stroke();og.restore()}
   if(PDL)poly(PDL);if(ED||tool==='glo')drawTip();if(VE)drawNodes();
-  if(S&&S.str){/* piedra, zona quieta y cuerda */const[a,b]=toScr(S.sx,S.sy2),[c,d]=toScr(S.str.x,S.str.y);const f=()=>{og.beginPath();og.arc(a,b,pzR,0,TAU);og.moveTo(a,b);og.lineTo(c,d);og.rect(a-2.5,b-2.5,5,5);og.stroke()};og.lineWidth=3;og.strokeStyle='#ffffffb0';f();og.lineWidth=1.2;og.strokeStyle=S.pl?'#1f8fff':'#77777f';f()}
+  if(S&&S.str){/* piedra, zona quieta y cuerda */const[a,b]=toScr(S.sx,S.sy2),[c,d]=toScr(S.str.x,S.str.y);/* zona quieta punteada, para no confundirla con el círculo del grosor */const f=()=>{og.setLineDash([4,4]);og.beginPath();og.arc(a,b,pzR,0,TAU);og.stroke();og.setLineDash([]);og.beginPath();og.moveTo(a,b);og.lineTo(c,d);og.stroke()};og.lineWidth=3;og.strokeStyle='#ffffffb0';f();og.lineWidth=1.2;og.strokeStyle=S.pl?'#1f8fff':'#77777f';f()}
   if(T)frameT();
   if(picking){const{x,y}=picking,Y=y-(y>80?62:-62);og.beginPath();og.arc(x,Y,30,0,TAU);og.fillStyle=col;og.fill();og.lineWidth=4;og.strokeStyle='#fff';og.stroke();og.lineWidth=1;og.strokeStyle='#000';og.stroke()}
 }

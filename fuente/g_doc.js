@@ -29,8 +29,8 @@ function frame(){raf=0;if(lost||!K)return;inF=true;let again=false;
   if(need){const n=need;need=null;render(n)}present();overlay();if(navOn)navDraw();inF=false;if(again)kick()}
 /* círculo guía: borde = tamaño del pincel · interior = grosor real en este momento · punteado grande si el pincel es muy fino */
 function ringOf(d){let c=null,r=0,i=0;const ok=!T&&!F&&!picking&&'brush eraser mix'.includes(tool);
-  if(S&&S.pz)return{};if(S&&!S.grad&&S.fp){c=S.fp;r=S.sz*V.s/2;i=S.hw*V.s/2}else if(hover&&ok){c=hover;r=br().z*V.s/2}if(!c)return{};
-  return{rn:[c.x*d,c.y*d,Math.max(2,r)*d,i&&r-i>1.5?Math.max(1,i)*d:0],hr:r<11&&(S||hover.g)?20*d:0}}
+  if(S&&!S.grad&&S.fp){c=S.fp;/* en Precisión el grosor se marca en la piedra, que es donde pinta */if(S.pz){const[x,y]=toScr(S.sx,S.sy2);c={x,y}}r=S.sz*V.s/2;i=S.hw*V.s/2}else if(hover&&ok){c=hover;r=br().z*V.s/2}if(!c)return{};
+  return{rn:[c.x*d,c.y*d,Math.max(2,r)*d,i&&r-i>1.5?Math.max(1,i)*d:0],hr:r<11&&!(S&&S.pz)&&(S||hover.g)?20*d:0}}
 function present(){if(SW)return sw.present();
   const d=comp.d||1,c=Math.cos(V.r)/V.s/d,s=Math.sin(V.r)/V.s/d,x=V.x*d,y=V.y*d,f=V.f,m=[c*f,s*f,-s,c];
   gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,comp.width,comp.height);use(PG.pre,{R:[0,0,comp.width,comp.height],C:K.C,E:K.sel,m,t:[W/2-m[0]*x-m[1]*y,H/2-m[2]*x-m[3]*y],D:[W,H],dk:desk,ck:ckD?.36:1,sel:SEL&&!T,z:V.s*d,...ringOf(d)});blend(null);gl.bindVertexArray(null);gl.drawArrays(gl.TRIANGLE_STRIP,0,4)}

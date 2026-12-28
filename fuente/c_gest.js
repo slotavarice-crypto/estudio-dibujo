@@ -38,7 +38,7 @@ stage.addEventListener('pointerdown',e=>{
     else if(m==='grad'){if(okL()){cp(K.av,cur().s,full());S={grad:true,live:true,L:cur(),op:fl.o/100,a:q,e:q,scr:0,ls:s,in:[]}}}
     else{las=[q];las.kind=m}return}
   begin(q,B[bi].vel&&tool==='brush'?velP(.5)*pr(e):pr(e));if(!S)return;S.scr=0;S.lt=e.timeStamp;S.am=0;S.v=.5;S.hx=s;S.ls=s;S.pen=e.pointerType==='pen';S.fp=s;
-  if(!S.pz&&(tool==='brush'||S.mode==='wet'))armPick(e,q,s);
+  if(tool==='brush'||S.mode==='wet')armPick(e,q,s);
 });
 stage.addEventListener('pointermove',e=>{
   const s=loc(e);

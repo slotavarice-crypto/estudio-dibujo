@@ -575,8 +575,8 @@ function frame(){raf=0;if(lost||!K)return;inF=true;let again=false;
   if(need){const n=need;need=null;render(n)}present();overlay();if(navOn)navDraw();inF=false;if(again)kick()}
 /* círculo guía: borde = tamaño del pincel · interior = grosor real en este momento · punteado grande si el pincel es muy fino */
 function ringOf(d){let c=null,r=0,i=0;const ok=!T&&!F&&!picking&&'brush eraser mix'.includes(tool);
-  if(S&&S.pz)return{};if(S&&!S.grad&&S.fp){c=S.fp;r=S.sz*V.s/2;i=S.hw*V.s/2}else if(hover&&ok){c=hover;r=br().z*V.s/2}if(!c)return{};
-  return{rn:[c.x*d,c.y*d,Math.max(2,r)*d,i&&r-i>1.5?Math.max(1,i)*d:0],hr:r<11&&(S||hover.g)?20*d:0}}
+  if(S&&!S.grad&&S.fp){c=S.fp;/* en Precisión el grosor se marca en la piedra, que es donde pinta */if(S.pz){const[x,y]=toScr(S.sx,S.sy2);c={x,y}}r=S.sz*V.s/2;i=S.hw*V.s/2}else if(hover&&ok){c=hover;r=br().z*V.s/2}if(!c)return{};
+  return{rn:[c.x*d,c.y*d,Math.max(2,r)*d,i&&r-i>1.5?Math.max(1,i)*d:0],hr:r<11&&!(S&&S.pz)&&(S||hover.g)?20*d:0}}
 function present(){if(SW)return sw.present();
   const d=comp.d||1,c=Math.cos(V.r)/V.s/d,s=Math.sin(V.r)/V.s/d,x=V.x*d,y=V.y*d,f=V.f,m=[c*f,s*f,-s,c];
   gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,comp.width,comp.height);use(PG.pre,{R:[0,0,comp.width,comp.height],C:K.C,E:K.sel,m,t:[W/2-m[0]*x-m[1]*y,H/2-m[2]*x-m[3]*y],D:[W,H],dk:desk,ck:ckD?.36:1,sel:SEL&&!T,z:V.s*d,...ringOf(d)});blend(null);gl.bindVertexArray(null);gl.drawArrays(gl.TRIANGLE_STRIP,0,4)}
@@ -2345,7 +2345,7 @@ function overlay(){
   if(RU)drawGuide();
   if(grid){const n=Math.min(W,H)/6;og.save();og.lineWidth=1;og.strokeStyle='#1f8fff';og.globalAlpha=.4;og.beginPath();for(let x=W/2%n;x<W;x+=n){og.moveTo(...toScr(x,0));og.lineTo(...toScr(x,H))}for(let y=H/2%n;y<H;y+=n){og.moveTo(...toScr(0,y));og.lineTo(...toScr(W,y))}og.stroke();og.restore()}
   if(PDL)poly(PDL);if(ED||tool==='glo')drawTip();if(VE)drawNodes();
-  if(S&&S.str){/* piedra, zona quieta y cuerda */const[a,b]=toScr(S.sx,S.sy2),[c,d]=toScr(S.str.x,S.str.y);const f=()=>{og.beginPath();og.arc(a,b,pzR,0,TAU);og.moveTo(a,b);og.lineTo(c,d);og.rect(a-2.5,b-2.5,5,5);og.stroke()};og.lineWidth=3;og.strokeStyle='#ffffffb0';f();og.lineWidth=1.2;og.strokeStyle=S.pl?'#1f8fff':'#77777f';f()}
+  if(S&&S.str){/* piedra, zona quieta y cuerda */const[a,b]=toScr(S.sx,S.sy2),[c,d]=toScr(S.str.x,S.str.y);/* zona quieta punteada, para no confundirla con el círculo del grosor */const f=()=>{og.setLineDash([4,4]);og.beginPath();og.arc(a,b,pzR,0,TAU);og.stroke();og.setLineDash([]);og.beginPath();og.moveTo(a,b);og.lineTo(c,d);og.stroke()};og.lineWidth=3;og.strokeStyle='#ffffffb0';f();og.lineWidth=1.2;og.strokeStyle=S.pl?'#1f8fff':'#77777f';f()}
   if(T)frameT();
   if(picking){const{x,y}=picking,Y=y-(y>80?62:-62);og.beginPath();og.arc(x,Y,30,0,TAU);og.fillStyle=col;og.fill();og.lineWidth=4;og.strokeStyle='#fff';og.stroke();og.lineWidth=1;og.strokeStyle='#000';og.stroke()}
 }
@@ -2656,7 +2656,7 @@ stage.addEventListener('pointerdown',e=>{
     else if(m==='grad'){if(okL()){cp(K.av,cur().s,full());S={grad:true,live:true,L:cur(),op:fl.o/100,a:q,e:q,scr:0,ls:s,in:[]}}}
     else{las=[q];las.kind=m}return}
   begin(q,B[bi].vel&&tool==='brush'?velP(.5)*pr(e):pr(e));if(!S)return;S.scr=0;S.lt=e.timeStamp;S.am=0;S.v=.5;S.hx=s;S.ls=s;S.pen=e.pointerType==='pen';S.fp=s;
-  if(!S.pz&&(tool==='brush'||S.mode==='wet'))armPick(e,q,s);
+  if(tool==='brush'||S.mode==='wet')armPick(e,q,s);
 });
 stage.addEventListener('pointermove',e=>{
   const s=loc(e);
@@ -3009,7 +3009,7 @@ function crPane(){
     if(t==='Simetría'&&/[rk]/.test(sym))slide(d,'Partes',2,16,symN,v=>{symN=v;req()});if(t==='Formas'&&shape==='poly')slide(d,'Lados',3,12,shN,v=>shN=v)}}
 IC.line_='M5 19 19 5';
 /* ---------- exportar ---------- */
-const VER=+'36',NB=window.EstudioApp||null;
+const VER=+'37',NB=window.EstudioApp||null;
 /* en el APK los archivos se pasan por partes a la app, que los deja en la galería o en Descargas */
 const nbSave=async({filename,data})=>{const id=NB.abre(filename,data.type||'application/octet-stream');if(!id)throw Error('abre');const P_=393216;for(let i=0;i<data.size;i+=P_){const s=await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result.slice(r.result.indexOf(',')+1));r.onerror=no;r.readAsDataURL(data.slice(i,i+P_))});if(!NB.parte(id,s))throw Error('parte')}if(!NB.cierra(id))throw Error('cierra')};
 const dl=(async()=>{if(NB)return{save:nbSave};try{return window.claude&&claude.use?await claude.use('downloads'):null}catch(_){return null}})();
