@@ -6,7 +6,7 @@ $('pzb').innerHTML=ico('pz');$('pRule').innerHTML=ico('comp');$('pRule').setAttr
 const pzOn=()=>(tool==='brush'||tool==='eraser')&&(lazy||!!br().pz);
 function pzSl(d){slide(d,'Zona quieta',4,60,pzR,v=>pzR=v,v=>v+' px');slide(d,'Peso',0,10,pzW,v=>pzW=v,v=>v||'No')}
 function pzPane(){const d=pane('Precisión');pzSl(d);slide(d,'Velocidad',0,10,velo,v=>velo=v,v=>v||'Parejo');tog(d,'Usarla con cualquier pincel',lazy,v=>{lazy=v;keep();ctxBar()});
-  d.append(el('<p class="why">Zona quieta: dentro del círculo el pincel no se mueve; al salirte, la cuerda lo jala. Peso: qué tan pesada es la piedra; con más, avanza más lento y corrige más el pulso. Velocidad: cuánto adelgaza al ir rápido; en Parejo la línea sale de un solo grosor. Acerca el lienzo para ser todavía más exacto.</p>'))}
+  d.append(el('<p class="why">Zona quieta: dentro del círculo el pincel no se mueve; al salirte, la cuerda lo jala. Peso: qué tan pesada es la piedra; con más, se queda más atrás y corrige más el pulso. Si dejas el dedo quieto, el trazo también se queda quieto. Velocidad: cuánto adelgaza al ir rápido; en Parejo la línea sale de un solo grosor. Acerca el lienzo para ser todavía más exacto.</p>'))}
 $('pzb').onclick=()=>show(open_==='pPz'?null:'pPz');
 /* ---------- panel Crear / Editar: todo en un solo lugar ---------- */
 let crT=0;const crM=new Set();

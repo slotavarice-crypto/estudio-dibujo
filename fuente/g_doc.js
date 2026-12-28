@@ -25,7 +25,7 @@ const kick=()=>{if(!raf&&!inF)raf=requestAnimationFrame(frame)};
 const req=r=>{if(r&&r.w>0&&r.h>0)need=uni(need,r);kick()};
 const all=()=>{if(T)T.stale=true;req(full())};
 function frame(){raf=0;if(lost||!K)return;inF=true;let again=false;
-  if(S){pump(S);again=S&&S.b&&(S.b.hold&&WARP.has(S.mode)||S.pz&&S.pl)}if(T&&T.stale)drawT();if(VE&&VE.stale)veDraw();
+  if(S){pump(S);again=S&&S.b&&S.b.hold&&WARP.has(S.mode)}if(T&&T.stale)drawT();if(VE&&VE.stale)veDraw();
   if(need){const n=need;need=null;render(n)}present();overlay();if(navOn)navDraw();inF=false;if(again)kick()}
 /* círculo guía: borde = tamaño del pincel · interior = grosor real en este momento · punteado grande si el pincel es muy fino */
 function ringOf(d){let c=null,r=0,i=0;const ok=!T&&!F&&!picking&&'brush eraser mix'.includes(tool);

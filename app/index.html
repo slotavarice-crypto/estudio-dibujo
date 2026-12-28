@@ -571,7 +571,7 @@ const kick=()=>{if(!raf&&!inF)raf=requestAnimationFrame(frame)};
 const req=r=>{if(r&&r.w>0&&r.h>0)need=uni(need,r);kick()};
 const all=()=>{if(T)T.stale=true;req(full())};
 function frame(){raf=0;if(lost||!K)return;inF=true;let again=false;
-  if(S){pump(S);again=S&&S.b&&(S.b.hold&&WARP.has(S.mode)||S.pz&&S.pl)}if(T&&T.stale)drawT();if(VE&&VE.stale)veDraw();
+  if(S){pump(S);again=S&&S.b&&S.b.hold&&WARP.has(S.mode)}if(T&&T.stale)drawT();if(VE&&VE.stale)veDraw();
   if(need){const n=need;need=null;render(n)}present();overlay();if(navOn)navDraw();inF=false;if(again)kick()}
 /* círculo guía: borde = tamaño del pincel · interior = grosor real en este momento · punteado grande si el pincel es muy fino */
 function ringOf(d){let c=null,r=0,i=0;const ok=!T&&!F&&!picking&&'brush eraser mix'.includes(tool);
@@ -2144,16 +2144,18 @@ function extend(S,q,p){
   const k=S.mode||S.b.x?1:1/(1+stab*.7),ox=S.sx,oy=S.sy2;S.sx+=(q.x-S.sx)*k;S.sy2+=(q.y-S.sy2)*k;if(S.gd){const z=S.gd.f({x:S.sx,y:S.sy2});S.sx=z.x;S.sy2=z.y}soft(hyp(S.sx-ox,S.sy2-oy));S.to={x:q.x,y:q.y,p:S.sp2};
   const l=S.pts[S.pts.length-1];if(hyp(S.sx-l.x,S.sy2-l.y)<.9)return;addPt(S,S.sx,S.sy2,S.sp2)}
 /* la piedra: dentro de la zona quieta no se mueve; más allá la cuerda se tensa y la va jalando, despacio si apenas te pasas y más rápido si te alejas.
-   Sigue avanzando aunque el dedo se detenga, hasta que la cuerda afloja, y al soltar se queda donde está */
-function pzRun(S,end){const now=performance.now();if(end&&S.pt&&now-S.pt<40){S.in.length=0;return}const l=S.in.splice(0),n=Math.max(1,l.length),h=cl(now-(S.pt||now-16),0,48)/n,R=pzR/V.s,tau=pzW*22;S.pt=now;
-  for(let i=0;i<n;i++){if(l[i])[S.pq,S.pp]=l[i];if(!S.pq)return;S.str=S.pq;/* el peso también quita el temblor de la mano antes de jalar */const f=S.pf=S.pf||{x:S.a.x,y:S.a.y},g=pzW?1-Math.exp(-h/(pzW*10)):1;f.x+=(S.pq.x-f.x)*g;f.y+=(S.pq.y-f.y)*g;const mv=hyp(S.pq.x-f.x,S.pq.y-f.y)>.4/V.s;let q=f;if(S.gd){if(!S.gd.f&&!S.gd.pick(q))continue;q=S.gd.f(q)}
-    const dx=q.x-S.sx,dy=q.y-S.sy2,d=hyp(dx,dy),ex=d-R,m=ex<=0?0:tau?ex*(1-Math.exp(-h/tau)):ex;S.pl=m>.04/V.s||mv;
-    if(S.b.pz){S.pv+=((h?m*V.s/h:0)-S.pv)*(1-Math.exp(-h/70))}if(m<=0)continue;
+   Todo va por lo que recorre el dedo, no por tiempo: dedo quieto = trazo quieto, y al soltar se queda donde está */
+function pzRun(S){const l=S.in.splice(0),n=l.length;if(!n)return;const now=performance.now(),h=cl(now-(S.pt||now-16),1,400)/n,R=pzR/V.s;S.pt=now;const an=S.pa=S.pa||{x:S.a.x,y:S.a.y},f=S.pf=S.pf||{x:S.a.x,y:S.a.y};
+  for(const[a,pr_]of l){S.pq=S.str=a;S.pp=pr_;
+    /* un dedo quieto siempre tiembla un poco: menos de 1.5 px no cuenta como movimiento */const ax=a.x-an.x,ay=a.y-an.y,al=hyp(ax,ay),mv=al*V.s-1.5;if(mv<=0){S.pv*=Math.exp(-h/70);continue}an.x+=ax/al*mv/V.s;an.y+=ay/al*mv/V.s;
+    /* el peso también quita el temblor de la mano antes de jalar */const g=pzW?1-Math.exp(-mv/(pzW*2)):1;f.x+=(an.x-f.x)*g;f.y+=(an.y-f.y)*g;let q=f;if(S.gd){if(!S.gd.f&&!S.gd.pick(q))continue;q=S.gd.f(q)}
+    const dx=q.x-S.sx,dy=q.y-S.sy2,d=hyp(dx,dy),ex=d-R;S.pl=ex>0;const m=ex<=0?0:pzW?ex*(1-Math.exp(-mv/(pzW*3.5))):ex;
+    if(S.b.pz)S.pv+=(m*V.s/h-S.pv)*(1-Math.exp(-h/70));if(m<=0)continue;
     let z={x:S.sx+dx/d*m,y:S.sy2+dy/d*m};if(S.gd)z=S.gd.f(z);S.sx=z.x;S.sy2=z.y;const p=S.b.pz&&!S.er?S.pp*(velo?.1+.9*Math.exp(-Math.max(0,S.pv-.04)*velo*.5):1):S.pp;S.sp2+=(p-S.sp2)*(1-Math.exp(-m/(S.sz*.6+5)));
     S.to={x:z.x,y:z.y,p:S.sp2};const o=S.pts[S.pts.length-1];if(hyp(z.x-o.x,z.y-o.y)>=.9)addPt(S,z.x,z.y,S.sp2)}}
 function pump(s,end){
   if(s.grad){if(s.stale){s.stale=false;gradDraw(s)}return}
-  if(s.pz&&!s.snap)pzRun(s,end);for(const[q,p]of s.in)extend(s,q,p);s.in.length=0;
+  if(s.pz&&!s.snap)pzRun(s);for(const[q,p]of s.in)extend(s,q,p);s.in.length=0;
   if(s.stale){s.stale=false;if(!s.snap)setPts(s,s.shape!=='free'?shapePts(s.a,s.e2):facet(s))}
   if(s.b.hold&&!end){const l=s.to||s.pts[s.pts.length-1];s.ops.push([l.x,l.y,l.x,l.y,s.sz,1,0]);grow(s,l.x,l.y,s.sz/2+2)}
   const r=flushS(s,end);if(r){s.wet?emV(s.L,r):inv(s.L,r);req(r)}}
@@ -2977,7 +2979,7 @@ $('pzb').innerHTML=ico('pz');$('pRule').innerHTML=ico('comp');$('pRule').setAttr
 const pzOn=()=>(tool==='brush'||tool==='eraser')&&(lazy||!!br().pz);
 function pzSl(d){slide(d,'Zona quieta',4,60,pzR,v=>pzR=v,v=>v+' px');slide(d,'Peso',0,10,pzW,v=>pzW=v,v=>v||'No')}
 function pzPane(){const d=pane('Precisión');pzSl(d);slide(d,'Velocidad',0,10,velo,v=>velo=v,v=>v||'Parejo');tog(d,'Usarla con cualquier pincel',lazy,v=>{lazy=v;keep();ctxBar()});
-  d.append(el('<p class="why">Zona quieta: dentro del círculo el pincel no se mueve; al salirte, la cuerda lo jala. Peso: qué tan pesada es la piedra; con más, avanza más lento y corrige más el pulso. Velocidad: cuánto adelgaza al ir rápido; en Parejo la línea sale de un solo grosor. Acerca el lienzo para ser todavía más exacto.</p>'))}
+  d.append(el('<p class="why">Zona quieta: dentro del círculo el pincel no se mueve; al salirte, la cuerda lo jala. Peso: qué tan pesada es la piedra; con más, se queda más atrás y corrige más el pulso. Si dejas el dedo quieto, el trazo también se queda quieto. Velocidad: cuánto adelgaza al ir rápido; en Parejo la línea sale de un solo grosor. Acerca el lienzo para ser todavía más exacto.</p>'))}
 $('pzb').onclick=()=>show(open_==='pPz'?null:'pPz');
 /* ---------- panel Crear / Editar: todo en un solo lugar ---------- */
 let crT=0;const crM=new Set();
@@ -3003,7 +3005,7 @@ function crPane(){
     if(t==='Simetría'&&/[rk]/.test(sym))slide(d,'Partes',2,16,symN,v=>{symN=v;req()});if(t==='Formas'&&shape==='poly')slide(d,'Lados',3,12,shN,v=>shN=v)}}
 IC.line_='M5 19 19 5';
 /* ---------- exportar ---------- */
-const VER=+'34',NB=window.EstudioApp||null;
+const VER=+'35',NB=window.EstudioApp||null;
 /* en el APK los archivos se pasan por partes a la app, que los deja en la galería o en Descargas */
 const nbSave=async({filename,data})=>{const id=NB.abre(filename,data.type||'application/octet-stream');if(!id)throw Error('abre');const P_=393216;for(let i=0;i<data.size;i+=P_){const s=await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result.slice(r.result.indexOf(',')+1));r.onerror=no;r.readAsDataURL(data.slice(i,i+P_))});if(!NB.parte(id,s))throw Error('parte')}if(!NB.cierra(id))throw Error('cierra')};
 const dl=(async()=>{if(NB)return{save:nbSave};try{return window.claude&&claude.use?await claude.use('downloads'):null}catch(_){return null}})();
