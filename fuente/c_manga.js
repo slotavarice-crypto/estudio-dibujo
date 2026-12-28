@@ -1,17 +1,17 @@
 /* ---------- globos y líneas de acción: capas que se siguen pudiendo editar ----------
  ED = sesión abierta: L capa, m datos, old lo que había antes. Mientras está abierta se ve en vivo y al cerrar se guarda un solo paso */
-let ED=null,edR=0;
+let ED=null,edR=0,edF=0;
 const EDP={glo:'pGlo',lin:'pLin'},EDN={glo:'Globo',lin:'Líneas de acción'},edPaint={glo:m=>gloDraw(m),lin:m=>linDraw(m)};
 function edOpen(k,L,m0,pane_=1){if(ED)edEnd(true);if(k==='glo')fonts();
   if(L){act=layers.indexOf(L);ED={k,L,old:snapR(L.s,full()),m:{...L.meta}}}
   else{const n=newLayer(EDN[k]),f=layers.findIndex(l=>l.meta&&l.meta.k==='frm');n.id=nid++;/* los globos van sobre las viñetas; las líneas, debajo */
     let at=k==='glo'?Math.max(act+1,f+1):f>=0&&act>=f?f:act+1;if(k==='lin')while(at>0&&layers[at-1].meta&&/glo|txt/.test(layers[at-1].meta.k))at--;ED={k,L:n,isNew:1,m:m0,back:act,sel:!!SEL&&k==='lin'};layers.splice(at,0,n);act=at}
-  refreshL();edNow();if(pane_)show(EDP[k]);return true}
-function edNow(){const e=ED;if(!e)return;const c=edPaint[e.k](e.m);clearS(e.L.s);if(e.sel){clearS(K.tmp);up2d(K.tmp,c);pass('cut',e.L.s,full(),{A:K.tmp,E:K.sel})}else up2d(e.L.s,c);c.width=0;all()}
-function edUpd(){if(!edR)edR=requestAnimationFrame(()=>{edR=0;edNow()})}
-function edEnd(ok){const e=ED;if(!e)return;if(edR){cancelAnimationFrame(edR);edR=0;if(ok)edNow()}ED=null;const L=e.L;
+  if(k==='luz')ED.ob=ED.L.blend;refreshL();edNow();if(pane_)show(EDP[k]);return true}
+function edNow(fast){clearTimeout(edF);edF=0;const e=ED;if(!e)return;const c=edPaint[e.k](e.m,fast===1);if(fast===1)edF=setTimeout(edNow,220);clearS(e.L.s);if(e.sel){clearS(K.tmp);up2d(K.tmp,c);pass('cut',e.L.s,full(),{A:K.tmp,E:K.sel})}else up2d(e.L.s,c);c.width=0;all()}
+function edUpd(){if(!edR)edR=requestAnimationFrame(()=>{edR=0;edNow(ED&&ED.k==='luz'?1:0)})}
+function edEnd(ok){const e=ED;if(!e)return;if(edR||edF){cancelAnimationFrame(edR);edR=0;if(ok)edNow();clearTimeout(edF);edF=0}ED=null;const L=e.L;LZ=null;let nb='';if(e.k==='luz'&&!e.isNew&&L.blend!==e.ob){if(ok)nb=L.blend;L.blend=e.ob}
   if(e.isNew){const i=layers.indexOf(L);layers.splice(i,1);act=Math.max(0,Math.min(e.back,layers.length-1));if(ok)struct(()=>{L.meta=e.sel?null:e.m;layers.splice(i,0,L);act=i});else{refreshL();all()}}
-  else{cp(L.s,e.old,full());kill(e.old);if(ok&&JSON.stringify(e.m)!==JSON.stringify(L.meta)){const c=edPaint[e.k](e.m);clearS(K.tmp);up2d(K.tmp,c);c.width=0;commit(L,full(),K.tmp,e.m)}all()}ctxBar();req()}
+  else{cp(L.s,e.old,full());kill(e.old);if(ok&&JSON.stringify(e.m)!==JSON.stringify(L.meta)){const c=edPaint[e.k](e.m);clearS(K.tmp);up2d(K.tmp,c);c.width=0;commit(L,full(),K.tmp,e.m)}if(nb)struct(()=>L.blend=nb);all()}ctxBar();req()}
 const locM=(m,q)=>{const D=m[0]*m[3]-m[1]*m[2]||1,x=q.x-m[4],y=q.y-m[5];return[(m[3]*x-m[2]*y)/D,(m[0]*y-m[1]*x)/D]};
 
 /* ---------- globos ---------- */
@@ -63,7 +63,7 @@ function gloDown(q,s){const C=cur().meta&&cur().meta.k==='glo'&&!cur().hold?cur(
   let on=false;return{move(z,e){if(!on&&hyp(e.x-s.x,e.y-s.y)<14)return;const w=Math.max(24,Math.abs(z.x-q.x)/2),h=Math.max(20,Math.abs(z.y-q.y)/2);if(!on){on=edOpen('glo',null,gloNew(0,0,w,h),0);if(!on){GX=null;return}}ED.m={...ED.m,w,h,tl:ED.m.tl&&[w*.35,h*1.5],m:[1,0,0,1,(q.x+z.x)/2,(q.y+z.y)/2]};edUpd()},
     up(){if(on)show('pGlo');else{const w=Math.min(W,H)*.2;edOpen('glo',null,gloNew(cl(q.x,w,W-w),cl(q.y,w,H-w),w,w*.78))}},cancel(){if(on)edEnd(false)}}}
 /* gestos sobre el lienzo mientras el panel está abierto */
-function edDrag(q,s,solo){const m=ED.m;let ch=false;
+function edDrag(q,s,solo){const m=ED.m;let ch=false;if(m.k==='luz')return luzDrag(q,s);
   if(m.k==='glo'){if(solo||gloTip(m,s))return{move(z){ch=true;ED.m={...ED.m,tl:locM(m.m,z)};edUpd()},up(){if(solo)edEnd(true)},cancel(){if(solo)edEnd(false)}};
     const[x,y]=locM(m.m,q);if(hyp(x/m.w,y/m.h)<1.05)return{move(z){const a=[...m.m];a[4]+=z.x-q.x;a[5]+=z.y-q.y;ED.m={...ED.m,m:a};edUpd()},up(){},cancel(){}};return null}
   const y=m.y,o=q;q={};[q.x,q.y]=locM(m.m,o);return{move(z_){const z={};[z.x,z.y]=locM(m.m,z_);ch=true;if(/vel|llu/.test(y)){if(hyp(z.x-q.x,z.y-q.y)>12)ED.m={...ED.m,an:Math.round(Math.atan2(z.y-q.y,z.x-q.x)*360/TAU)}}else ED.m={...ED.m,x:z.x,y0:z.y};edUpd()},up(){if(!ch&&!/vel|llu/.test(y)){ED.m={...ED.m,x:q.x,y0:q.y};edNow()}},cancel(){}}}

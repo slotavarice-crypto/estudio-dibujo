@@ -5,7 +5,7 @@ const apart=(a,b)=>hyp(a.x-b.x,a.y-b.y),near2=(p,s)=>{const[x,y]=toScr(p.x,p.y);
  meta guarda con qué se hizo la capa, así se puede volver a editar; pintar encima la vuelve normal */
 const METN={txt:'de texto',frm:'de viñetas',vec:'vectorial',glo:'de globo',lin:'de líneas'};
 const mxP=(m,p)=>({x:m[0]*p.x+m[2]*p.y+m[4],y:m[1]*p.x+m[3]*p.y+m[5]}),mxM=(a,b)=>[a[0]*b[0]+a[2]*b[1],a[1]*b[0]+a[3]*b[1],a[0]*b[2]+a[2]*b[3],a[1]*b[2]+a[3]*b[3],a[0]*b[4]+a[2]*b[5]+a[4],a[1]*b[4]+a[3]*b[5]+a[5]];
-function metaX(m,M){if(m.k==='txt'||m.k==='glo'||m.k==='lin')return{...m,m:mxM(M,m.m)};if(m.k==='frm')return{...m,p:m.p.map(q=>q.map(p=>mxP(M,p)))};const s=Math.sqrt(Math.abs(M[0]*M[3]-M[1]*M[2]));return{...m,s:m.s.map(t=>t.raw?efX(t,M,s):{...t,z:t.z*s,p:t.p.map(p=>mxP(M,p))})}}
+function metaX(m,M){if(m.k==='txt'||m.k==='glo'||m.k==='lin'||m.k==='luz')return{...m,m:mxM(M,m.m)};if(m.k==='frm')return{...m,p:m.p.map(q=>q.map(p=>mxP(M,p)))};const s=Math.sqrt(Math.abs(M[0]*M[3]-M[1]*M[2]));return{...m,s:m.s.map(t=>t.raw?efX(t,M,s):{...t,z:t.z*s,p:t.p.map(p=>mxP(M,p))})}}
 /* dibuja en K.tmp lo que describen los datos */
 function metaDraw(m,d=K.tmp){clearS(d);if(m.k==='vec'){for(const t of m.s)strokeTo(d,t)}else{const c=m.k==='txt'?txtDraw(m):m.k==='frm'?frmDraw(m):edPaint[m.k](m);up2d(d,c);c.width=0}return d}
 function metaSet(L,m){metaDraw(m);commit(L,full(),K.tmp,m)}

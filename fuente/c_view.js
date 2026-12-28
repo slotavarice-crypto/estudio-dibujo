@@ -9,7 +9,7 @@ const roV=new ResizeObserver(()=>{const d=Math.min(2,devicePixelRatio||1);ov.wid
 function poly(p,close){og.beginPath();p.forEach((q,i)=>{const[x,y]=toScr(q.x,q.y);i?og.lineTo(x,y):og.moveTo(x,y)});if(close)og.closePath();og.lineWidth=2.5;og.setLineDash([]);og.strokeStyle='#fff';og.stroke();og.lineWidth=1.4;og.setLineDash([5,5]);og.strokeStyle='#000';og.stroke();og.setLineDash([])}
 let ovOn=false;
 function overlay(){
-  const on=sym!=='none'||persp||las||T||picking||RU||grid||VE||PDL||ED||tool==='glo'||(S&&S.str)||(S&&S.grad&&S.moved);if(!on&&!ovOn)return;ovOn=!!on;
+  const on=sym!=='none'||persp||las||T||picking||RU||grid||VE||PDL||ED||LZ||tool==='glo'||(S&&S.str)||(S&&S.grad&&S.moved);if(!on&&!ovOn)return;ovOn=!!on;
   og.setTransform(ov.d||1,0,0,ov.d||1,0,0);og.clearRect(0,0,9999,9999);
   const X=[{x:0,y:0},{x:W,y:0},{x:W,y:H},{x:0,y:H}];
   if(sym!=='none'){const c={x:W/2,y:H/2},l=[],R=Math.max(W,H);if(sym==='v'||sym==='q')l.push([{x:W/2,y:0},{x:W/2,y:H}]);if(sym==='h'||sym==='q')l.push([{x:0,y:H/2},{x:W,y:H/2}]);if(sym==='r'||sym==='k')for(let i=0;i<symN;i++)l.push([c,{x:c.x+Math.cos(TAU*i/symN)*R*.5,y:c.y+Math.sin(TAU*i/symN)*R*.5}]);
@@ -21,7 +21,7 @@ function overlay(){
   if(S&&S.grad&&S.moved){const[a,b]=toScr(S.a.x,S.a.y),[c,d]=toScr(S.e.x,S.e.y);og.beginPath();og.moveTo(a,b);og.lineTo(c,d);og.lineWidth=4;og.strokeStyle='#fff';og.stroke();og.lineWidth=1.6;og.strokeStyle='#000';og.stroke();for(const[x,y,k]of[[a,b,col],[c,d,'#fff']]){og.beginPath();og.arc(x,y,8,0,TAU);og.fillStyle=k;og.fill();og.stroke()}}
   if(RU)drawGuide();
   if(grid){const n=Math.min(W,H)/6;og.save();og.lineWidth=1;og.strokeStyle='#1f8fff';og.globalAlpha=.4;og.beginPath();for(let x=W/2%n;x<W;x+=n){og.moveTo(...toScr(x,0));og.lineTo(...toScr(x,H))}for(let y=H/2%n;y<H;y+=n){og.moveTo(...toScr(0,y));og.lineTo(...toScr(W,y))}og.stroke();og.restore()}
-  if(PDL)poly(PDL);if(ED||tool==='glo')drawTip();if(VE)drawNodes();
+  if(PDL)poly(PDL);if(ED||tool==='glo')drawTip();if(LZ||ED&&ED.k==='luz')drawLuz();if(VE)drawNodes();
   if(S&&S.str){/* piedra, zona quieta y cuerda */const[a,b]=toScr(S.sx,S.sy2),[c,d]=toScr(S.str.x,S.str.y);/* zona quieta punteada, para no confundirla con el círculo del grosor */const f=()=>{og.setLineDash([4,4]);og.beginPath();og.arc(a,b,pzR,0,TAU);og.stroke();og.setLineDash([]);og.beginPath();og.moveTo(a,b);og.lineTo(c,d);og.stroke()};og.lineWidth=3;og.strokeStyle='#ffffffb0';f();og.lineWidth=1.2;og.strokeStyle=S.pl?'#1f8fff':'#77777f';f()}
   if(T)frameT();
   if(picking){const{x,y}=picking,Y=y-(y>80?62:-62);og.beginPath();og.arc(x,Y,30,0,TAU);og.fillStyle=col;og.fill();og.lineWidth=4;og.strokeStyle='#fff';og.stroke();og.lineWidth=1;og.strokeStyle='#000';og.stroke()}
